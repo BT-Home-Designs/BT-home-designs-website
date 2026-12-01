@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BT Drapery Workbench</title>
+<style>
+:root{
+  --bg:#f6f3ee; --panel:#ffffff; --ink:#2b2722; --muted:#6f675d; --line:#ddd5c9;
+  --accent:#7a6a55; --accent-2:#a8957b; --warn:#b3261e; --warn-bg:#fbeceb;
+  --ok:#2f6b3a; --ok-bg:#e9f3ea; --est:#8a5a00; --est-bg:#fbf2dd; --miss-bg:#f1ece6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:#2f2a24;color:#f3ede4}
+header.top h1{margin:0;font:600 20px/1.2 Georgia,"Times New Roman",serif;letter-spacing:.5px}
+header.top h1 small{display:block;font:12px/1.3 -apple-system,"Segoe UI",sans-serif;color:#cbbfae;letter-spacing:1.5px;text-transform:uppercase}
+header.top .btns button{margin-left:8px}
+button{font:inherit;border:1px solid var(--accent);background:var(--panel);color:var(--ink);padding:6px 14px;border-radius:4px;cursor:pointer}
+button.primary{background:var(--accent);color:#fff}
+header.top button{border-color:#cbbfae;background:transparent;color:#f3ede4}
+header.top button.primary{background:#cbbfae;color:#2f2a24}
+.wrap{display:grid;grid-template-columns:320px 1fr;gap:16px;padding:16px;align-items:start}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+aside h2{font:600 12px/1 -apple-system,"Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:1.2px;color:var(--accent);margin:14px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+aside h2:first-child{margin-top:0;border-top:0;padding-top:0}
+.row{display:grid;grid-template-columns:1fr 92px;gap:6px;align-items:center;margin:5px 0}
+.row label{font-size:13px}
+.row input[type=number]{width:100%;padding:4px 6px;border:1px solid var(--line);border-radius:4px;font:inherit;text-align:right}
+.row input:disabled{background:#f0ece6;color:var(--muted)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+.seg label{flex:1 1 auto;text-align:center;border:1px solid var(--line);border-radius:4px;padding:5px 6px;cursor:pointer;font-size:12.5px;background:#faf8f5;user-select:none}
+.seg input{display:none}
+.seg input:checked+span{font-weight:600}
+.seg label:has(input:checked){background:var(--accent);border-color:var(--accent);color:#fff}
+.seg label:has(input:disabled){opacity:.4;cursor:not-allowed}
+.hint{font-size:11.5px;color:var(--muted);margin:2px 0 6px}
+.chk{display:flex;gap:6px;align-items:center;font-size:13px;margin:4px 0}
+main{min-width:0}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.card h3{margin:0 0 6px;font:600 15px/1.2 Georgia,serif}
+.card h3 span{font:12px -apple-system,"Segoe UI",sans-serif;color:var(--muted);margin-left:6px}
+svg.view{width:100%;height:auto;display:block;background:#efe9df;border-radius:4px}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+.stat .k{font-size:11.5px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+.stat .v{font:600 20px/1.3 Georgia,serif}
+.stat.bad{border-color:var(--warn);background:var(--warn-bg)}
+.stat.bad .v{color:var(--warn)}
+.stat.good{border-color:#9cc3a3;background:var(--ok-bg)}
+.warns{margin:0 0 12px}
+.warn{border-left:4px solid var(--warn);background:var(--warn-bg);padding:7px 10px;margin:6px 0;border-radius:0 4px 4px 0}
+.warn.info{border-color:var(--est);background:var(--est-bg)}
+.warn.ok{border-color:var(--ok);background:var(--ok-bg)}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:600}
+td.v{font-weight:600;white-space:nowrap}
+.badge{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:10px;margin-left:6px;white-space:nowrap;vertical-align:1px}
+.b-chart{background:#e4ecf6;color:#1f4f86}
+.b-confirmed{background:var(--ok-bg);color:var(--ok)}
+.b-override{background:#efe4f6;color:#5b2a86}
+.b-di{background:#e6f1f1;color:#1d5f5f}
+.b-estimate{background:var(--est-bg);color:var(--est)}
+.b-missing{background:var(--miss-bg);color:#7a5c3a}
+.b-input{background:#eee;color:#555}
+.src{font-size:11.5px;color:var(--muted);font-weight:400}
+.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin-top:12px}
+details.card summary{cursor:pointer;font:600 14px Georgia,serif}
+details.card ul{margin:8px 0;padding-left:18px}
+details.card li{margin:4px 0}
+.printonly{display:none}
+@media (max-width:1100px){.wrap{grid-template-columns:280px 1fr}.summary{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+@media (max-width:820px){.wrap{grid-template-columns:1fr}aside{position:static;max-height:none}.views{grid-template-columns:1fr}}
+@media print{
+  @page{size:landscape;margin:10mm}
+  html,body{background:#fff;font-size:11px}
+  header.top{background:#fff;color:#000;border-bottom:2px solid #000;padding:4px 0}
+  header.top h1 small{color:#444}
+  header.top .btns,aside{display:none}
+  .wrap{display:block;padding:0}
+  .printonly{display:block;margin:6px 0;font-size:11px}
+  .card,.stat{break-inside:avoid}
+  .grid2{grid-template-columns:1.4fr 1fr}
+  .summary{grid-template-columns:repeat(4,1fr)}
+  svg.view{background:#fff}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>BT Home Designs <small>Drapery Workbench · v1</small></h1>
+  <div class="btns">
+    <button id="btnReset" type="button">Reset</button>
+    <button id="btnPrint" class="primary" type="button">Print / Save as PDF</button>
+  </div>
+</header>
+
+<div class="wrap">
+<aside id="controls">
+  <h2>Window</h2>
+  <div class="row"><label for="winW">Window / glass width</label><input type="number" id="winW" data-k="winW" min="1" step="0.125"></div>
+  <div class="row"><label for="winH">Window height</label><input type="number" id="winH" data-k="winH" min="1" step="0.125"></div>
+  <div class="row"><label for="rodAbove">Rod height above glass</label><input type="number" id="rodAbove" data-k="rodAbove" min="0" step="0.25"></div>
+  <div class="row"><label for="dwL">Drywall available — left</label><input type="number" id="dwL" data-k="dwL" min="0" step="0.25"></div>
+  <div class="row"><label for="dwR">Drywall available — right</label><input type="number" id="dwR" data-k="dwR" min="0" step="0.25"></div>
+
+  <h2>Hardware</h2>
+  <div class="seg">
+    <label><input type="radio" name="hw" value="traverse" data-k="hw"><span>Traverse track</span></label>
+    <label><input type="radio" name="hw" value="rings" data-k="hw"><span>Decorative rod + rings</span></label>
+  </div>
+  <div class="row"><label for="extL">Rod extension — left</label><input type="number" id="extL" data-k="extL" min="0" step="0.25"></div>
+  <div class="row"><label for="extR">Rod extension — right</label><input type="number" id="extR" data-k="extR" min="0" step="0.25"></div>
+  <div class="row"><label for="ret">Return (each end)</label><input type="number" id="ret" data-k="ret" min="0" step="0.25"></div>
+  <div class="row"><label for="ovl">Center overlap (pair)</label><input type="number" id="ovl" data-k="ovl" min="0" step="0.25"></div>
+  <div class="hint">Extension is measured from the glass edge to the rod end. Defaults 3½" return / 3½" overlap = DrapeMax chart.</div>
+
+  <h2>Draw</h2>
+  <div class="seg">
+    <label><input type="radio" name="draw" value="left" data-k="draw"><span>One-way left</span></label>
+    <label><input type="radio" name="draw" value="right" data-k="draw"><span>One-way right</span></label>
+    <label><input type="radio" name="draw" value="center" data-k="draw"><span>Center split</span></label>
+    <label><input type="radio" name="draw" value="stationary" data-k="draw"><span>Stationary panels</span></label>
+  </div>
+  <div class="hint">One-way left = stacks to the left when open (facing the window).</div>
+
+  <h2>Drapery</h2>
+  <div class="seg">
+    <label><input type="radio" name="style" value="pp2" data-k="style"><span>2-finger pinch</span></label>
+    <label><input type="radio" name="style" value="pp3" data-k="style"><span>3-finger pinch</span></label>
+    <label><input type="radio" name="style" value="rf" data-k="style"><span>Ripplefold</span></label>
+  </div>
+  <div class="seg">
+    <label><input type="radio" name="full" value="100" data-k="full"><span>100%</span></label>
+    <label><input type="radio" name="full" value="150" data-k="full"><span>150%</span></label>
+    <label><input type="radio" name="full" value="200" data-k="full"><span>200%</span></label>
+    <label><input type="radio" name="full" value="250" data-k="full"><span>250%</span></label>
+  </div>
+  <div class="seg">
+    <label><input type="radio" name="weight" value="light" data-k="weight"><span>Light</span></label>
+    <label><input type="radio" name="weight" value="medium" data-k="weight"><span>Medium</span></label>
+    <label><input type="radio" name="weight" value="heavy" data-k="weight"><span>Heavy</span></label>
+  </div>
+  <div class="hint">Fabric weight changes the drawing only — no source supplies weight-based stack data.</div>
+  <label class="chk"><input type="checkbox" id="autoW" data-k="autoW"> Calculate panel width from rod (DI method)</label>
+  <div class="row"><label for="panelW">Finished width per panel</label><input type="number" id="panelW" data-k="panelW" min="0" step="0.25"></div>
+  <div class="row"><label for="panelL">Finished length</label><input type="number" id="panelL" data-k="panelL" min="0" step="0.25"></div>
+
+  <h2>Workroom-confirmed overrides</h2>
+  <div class="hint">Leave blank to use the source data. Values apply to each panel.</div>
+  <div class="row"><label for="ovStack">Stackback per panel</label><input type="number" id="ovStack" data-k="ovStack" min="0" step="0.25" placeholder="—"></div>
+  <div class="row"><label for="ovPleats">Pleats per panel</label><input type="number" id="ovPleats" data-k="ovPleats" min="0" step="1" placeholder="—"></div>
+  <div class="row"><label for="ovSpacing">Pleat spacing</label><input type="number" id="ovSpacing" data-k="ovSpacing" min="0" step="0.125" placeholder="—"></div>
+
+  <h2>Fabric (for yardage estimate)</h2>
+  <div class="row"><label for="fabW">Usable fabric width</label><input type="number" id="fabW" data-k="fabW" min="0" step="0.5" placeholder="e.g. 54"></div>
+  <div class="row"><label for="cutAllow">Header + hem allowance</label><input type="number" id="cutAllow" data-k="cutAllow" min="0" step="0.5" placeholder="from workroom"></div>
+  <div class="row"><label for="repeat">Vertical repeat (0 = none)</label><input type="number" id="repeat" data-k="repeat" min="0" step="0.25" placeholder="0"></div>
+  <div class="hint">Yardage is shown only when width and allowance are entered (pinch pleat only).</div>
+</aside>
+
+<main>
+  <div class="printonly" id="printSummary"></div>
+  <div class="views">
+    <div class="card"><h3>Closed <span id="closedSub"></span></h3><svg class="view" id="svgClosed" role="img" aria-label="Drapery closed"></svg></div>
+    <div class="card"><h3>Fully open <span id="openSub"></span></h3><svg class="view" id="svgOpen" role="img" aria-label="Drapery open"></svg></div>
+  </div>
+  <div class="hint" style="margin:6px 2px 0">Drawn to scale from your inches. Hatched gray = beyond the available drywall · red hatching = glass blocked by the open stack · amber hatching = glass covered by stationary decorative panels · red dashed rod = rod past the drywall.</div>
+  <div class="summary" id="summary"></div>
+  <div class="warns" id="warns"></div>
+  <div class="grid2">
+    <div class="card"><h3>Measurements</h3><table id="tbl"></table></div>
+    <div>
+      <div class="card" id="yardCard"><h3>Fabric yardage</h3><div id="yard"></div></div>
+      <details class="card" style="margin-top:12px" open>
+        <summary>Sources &amp; how numbers are chosen</summary>
+        <ul>
+          <li><span class="badge b-chart">DrapeMax chart</span> DrapeMax (Oxford House) Pinch Pleat Stacking Charts, 200% and 250% fullness, 2- and 3-finger pleats, per-panel widths 26"–168". Stack = "About X" + 3½" overlap, as printed.</li>
+          <li><span class="badge b-confirmed">Workroom confirmed</span> Written DrapeMax confirmation for one order: 2-finger pinch pleat, 150%, 135"–142" finished width → 15–16 pleats, about 9" apart, about 20" stack. Used <b>only</b> for that configuration.</li>
+          <li><span class="badge b-di">Decorator Industries</span> Rod face / finished width method (one-way: rod face + one return; pair: rod face + both returns + overlap), side hems (double 1½"), ripplefold snaps 4¼" on center at 60/80/100/120% fullness.</li>
+          <li><span class="badge b-estimate">Estimate</span> Linear interpolation between two adjacent rows of the <i>same</i> DrapeMax chart (same pleat style and fullness) — never across fullness, pleat style, hardware or fabric weight. Yardage is always an estimate.</li>
+          <li><span class="badge b-override">Override</span> A value you typed in from the workroom. Replaces the source value.</li>
+          <li><span class="badge b-missing">Workroom confirmation required</span> No source covers this configuration (e.g. 100% pinch pleat, 150% outside the confirmed order, ripplefold stack, widths beyond the charts).</li>
+        </ul>
+        <p class="src"><b>DrapeMax vs Decorator Industries:</b> Decorator Industries publishes no pleat counts or stack dimensions, so live pleat/stack numbers come from DrapeMax (your workroom). The sources differ on allowances: DrapeMax charts use 3½" returns and 3½" overlap; DI specs list 4" returns and 3½" overlap, and DI's measuring page adds 6" for center overlap. The return/overlap fields are editable — confirm with the workroom. The 150% figures (9" spacing, ~20" stack) do not follow the 200% chart pattern; that is why they are applied only to the confirmed order range. The DrapeMax charts do not state traverse vs rings.</p>
+      </details>
+    </div>
+  </div>
+</main>
+</div>
+
+<script>
+"use strict";
+/* ---------------- Source data (transcribed from supplied files) ---------------- */
+const CHART_W = [26,36,50,72,84,96,108,120,132,144,156,168];
+const CHARTS = {
+  200:{ pleats:[6,9,12,17,19,23,25,28,31,34,37,40],
+        spacing:[5.25,4.5,4.5,4.5,4.5,4.5,4.5,4.5,4.5,4.5,4.5,4.5],
+        stack:[9,14,19,26,29,35,38,42,47,52,56,60] },
+  250:{ pleats:[9,12,17,23,27,31,35,39,43,47,50,53],
+        spacing:[3.25,3.25,3.25,3.25,3.25,3.25,3.25,3.25,3.25,3.25,3.25,3.25],
+        stack:[14,18,26,35,41,47,53,59,65,71,75,80] }
+};
+const CHART_OVERLAP = 3.5;          // "+ 3 1/2" (Overlap)" printed in the stack column
+const ANCHOR150 = { minW:135, maxW:142, pleats:[15,16], spacing:9, stack:20 }; // 2-finger, written confirmation
+const DI_RIPPLE_SNAP = 4.25;        // Decorator Industries ripplefold snap spacing
+const DI_RIPPLE_FULL = [60,80,100,120];
+const DI_SIDE_HEMS = 6;             // double 1 1/2" side hem each side = 3" x 2
+
+const DEFAULTS = { winW:72, winH:72, rodAbove:4, dwL:36, dwR:36, extL:30, extR:30, ret:3.5, ovl:3.5,
+  hw:'traverse', draw:'center', style:'pp2', full:'200', weight:'medium', autoW:true, panelW:62, panelL:84,
+  ovStack:'', ovPleats:'', ovSpacing:'', fabW:'', cutAllow:'', repeat:'' };
+
+let S = {...DEFAULTS};
+
+/* ---------------- Helpers ---------------- */
+const $ = id => document.getElementById(id);
+function num(v, min=0){ const n = parseFloat(v); return Number.isFinite(n) ? Math.max(min, n) : min; }
+function opt(v){ if (v===''||v==null) return null; const n = parseFloat(v); return Number.isFinite(n) && n>=0 ? n : null; }
+function clamp(x,a,b){ return Math.min(b, Math.max(a, x)); }
+function inch(x){
+  if (x==null || !Number.isFinite(x)) return '—';
+  const neg = x < -1e-9; x = Math.abs(x);
+  let w = Math.floor(x + 1e-9), f = Math.round((x - w) * 8);
+  if (f === 8){ w++; f = 0; }
+  const fr = ['','1/8','1/4','3/8','1/2','5/8','3/4','7/8'][f];
+  return (neg?'-':'') + (fr ? (w ? w+' '+fr : fr) : String(w)) + '"';
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+const BADGE = { chart:'DrapeMax chart', confirmed:'Workroom confirmed', override:'Override', di:'Decorator Industries',
+                estimate:'Estimate', missing:'Workroom confirmation required', input:'Your input', na:'' };
+function badge(st){ return st && BADGE[st] ? `<span class="badge b-${st}">${BADGE[st]}</span>` : ''; }
+
+/* ---------------- Source lookup ---------------- */
+function V(val, text, st, src){ return { val, text, st, src }; }
+const MISSING = (why) => V(null, 'Workroom confirmation required', 'missing', why);
+
+function lookup(style, full, W){
+  const out = { notes:[] };
+  if (style === 'rf'){
+    out.pleats = MISSING('No source gives a ripplefold snap/carrier count per width.');
+    out.stack  = MISSING('No source gives ripplefold stackback.');
+    if (full === 100){
+      out.spacing = V(DI_RIPPLE_SNAP, inch(DI_RIPPLE_SNAP)+' snap c-c', 'di', 'Decorator Industries: snaps 4¼" on center.');
+    } else {
+      out.spacing = MISSING('Decorator Industries lists ripplefold at 60/80/100/120% only.');
+      out.notes.push(`Ripplefold at ${full}% is not listed by Decorator Industries (60/80/100/120% only). Note: ripplefold fullness % is not the same convention as pinch-pleat fullness.`);
+    }
+    return out;
+  }
+  if (full === 100){
+    out.pleats = MISSING('No source covers 100% pinch pleat.');
+    out.spacing = MISSING('No source covers 100% pinch pleat.');
+    out.stack = MISSING('No source covers 100% pinch pleat.');
+    out.notes.push('100% (1:1) pinch pleat has no extra fabric for pleats; no source data. Drawing is illustrative.');
+    return out;
+  }
+  if (full === 150){
+    if (style === 'pp2' && W >= ANCHOR150.minW - 1e-6 && W <= ANCHOR150.maxW + 1e-6){
+      const src = 'DrapeMax written confirmation for a 135"–142" 2-finger 150% order.';
+      const p = W < (ANCHOR150.minW + ANCHOR150.maxW)/2 ? 15 : 16;
+      out.pleats = V(p, '15–16', 'confirmed', src);
+      out.spacing = V(ANCHOR150.spacing, 'about 9"', 'confirmed', src);
+      out.stack = V(ANCHOR150.stack, 'about 20"', 'confirmed', src);
+    } else {
+      const why = style === 'pp2'
+        ? 'The 150% confirmation covers 135"–142" finished width only; charts start at 200%.'
+        : 'The 150% confirmation was for a 2-finger pleat; no 3-finger 150% data.';
+      out.pleats = MISSING(why); out.spacing = MISSING(why); out.stack = MISSING(why);
+    }
+    return out;
+  }
+  const C = CHARTS[full];
+  if (W < CHART_W[0] - 0.5 || W > CHART_W[CHART_W.length-1] + 0.5){
+    const why = `Width ${inch(W)} is outside the DrapeMax ${full}% chart (26"–168").`;
+    out.pleats = MISSING(why); out.spacing = MISSING(why); out.stack = MISSING(why);
+    return out;
+  }
+  const exact = CHART_W.findIndex(w => Math.abs(w - W) < 0.5);
+  const sty = style === 'pp3' ? '3-finger' : '2-finger';
+  if (exact >= 0){
+    const src = `DrapeMax ${full}% chart, ${CHART_W[exact]}" row (${sty}).`;
+    const st = C.stack[exact] + CHART_OVERLAP;
+    out.pleats = V(C.pleats[exact], String(C.pleats[exact]), 'chart', src);
+    out.spacing = V(C.spacing[exact], inch(C.spacing[exact]), 'chart', src);
+    out.stack = V(st, `about ${inch(st)}`, 'chart', src + ` "About ${C.stack[exact]}" + 3½" overlap".`);
+    return out;
+  }
+  let i = 0; while (CHART_W[i+1] < W) i++;
+  const a = CHART_W[i], b = CHART_W[i+1], t = (W - a) / (b - a);
+  const L = (arr) => arr[i] + (arr[i+1] - arr[i]) * t;
+  const src = `Estimate: interpolated between DrapeMax ${full}% chart rows ${a}" and ${b}".`;
+  const p = Math.round(L(C.pleats)), sp = L(C.spacing), st = L(C.stack) + CHART_OVERLAP;
+  out.pleats = V(p, '≈ ' + p, 'estimate', src);
+  out.spacing = V(sp, '≈ ' + inch(sp), 'estimate', src);
+  out.stack = V(st, '≈ ' + inch(st), 'estimate', src + ' Includes 3½" overlap.');
+  return out;
+}
+
+/* ---------------- Main calculation ---------------- */
+function compute(){
+  const s = {
+    winW: num(S.winW, 1), winH: num(S.winH, 1), rodAbove: num(S.rodAbove), dwL: num(S.dwL), dwR: num(S.dwR),
+    extL: num(S.extL), extR: num(S.extR), ret: num(S.ret), ovl: num(S.ovl), panelL: num(S.panelL),
+    hw: S.hw, draw: S.draw, style: S.style, full: parseInt(S.full,10), weight: S.weight, autoW: !!S.autoW
+  };
+  const m = { s, warns:[], infos:[] };
+  if (s.style === 'rf' && s.hw === 'rings'){
+    m.warns.push('Ripplefold needs a ripplefold track with snap carriers — rings are not supported. Shown on a track.');
+    s.hw = 'traverse';
+  }
+  const W = s.winW;
+  m.rodL = -s.extL; m.rodR = W + s.extR; m.RF = s.extL + W + s.extR;
+  const oneWay = s.draw === 'left' || s.draw === 'right';
+  // DI method suggested finished width
+  m.suggest = oneWay ? m.RF + s.ret : s.draw === 'center' ? (m.RF + 2*s.ret + s.ovl) / 2 : null;
+  if (s.autoW && m.suggest != null){ s.panelW = m.suggest; m.panelWsrc = 'di'; }
+  else { s.panelW = num(S.panelW); m.panelWsrc = 'input'; }
+  if (s.autoW && m.suggest == null) m.infos.push('Stationary panels: enter the finished width per panel (auto width applies to drawing draperies only).');
+
+  const FW = s.panelW, face = Math.max(0, FW - s.ret);
+  m.face = face;
+  const data = lookup(s.style, s.full, FW);
+  data.notes.forEach(n => m.infos.push(n));
+  // overrides
+  const oS = opt(S.ovStack), oP = opt(S.ovPleats), oSp = opt(S.ovSpacing);
+  if (oS != null) data.stack = V(oS, inch(oS), 'override', 'Your workroom-confirmed stackback.');
+  if (oP != null){ const p = Math.round(oP); data.pleats = V(p, String(p), 'override', 'Your workroom-confirmed pleat count.'); }
+  if (oSp != null) data.spacing = V(oSp, inch(oSp), 'override', 'Your workroom-confirmed pleat spacing.');
+  m.data = data;
+  if (s.hw === 'rings' && ['chart','confirmed','estimate'].includes(data.stack.st))
+    m.infos.push('DrapeMax charts do not state traverse vs. rings. Stack on a ring rod may differ — confirm with the workroom.');
+  if (s.draw === 'left' || s.draw === 'right')
+    if (['chart','estimate'].includes(data.stack.st))
+      m.infos.push('Chart stack includes the 3½" overlap as printed. A one-way panel has no center overlap, so the actual stack may be slightly less (shown conservatively).');
+
+  // panels
+  const sides = s.draw === 'left' ? ['L'] : s.draw === 'right' ? ['R'] : ['L','R'];
+  const stat = s.draw === 'stationary';
+  const S_ = data.stack.val;
+  m.panels = sides.map(side => {
+    const ext = side === 'L' ? s.extL : s.extR, dw = side === 'L' ? s.dwL : s.dwR;
+    const p = { side, ext, dw };
+    if (side === 'L'){ p.closed = [m.rodL, m.rodL + face]; }
+    else { p.closed = [m.rodR - face, m.rodR]; }
+    if (stat){
+      p.open = p.closed.slice();
+      p.covered = clamp(face - ext, 0, W);
+      p.coveredMax = clamp(face - dw, 0, W);
+      p.reqExt = face;
+    } else if (S_ != null){
+      p.open = side === 'L' ? [m.rodL, m.rodL + S_] : [m.rodR - S_, m.rodR];
+      p.covered = clamp(S_ - ext, 0, W);
+      p.coveredMax = clamp(S_ - dw, 0, W);
+      p.reqExt = S_;
+    } else {
+      const vis = Math.min(face, Math.max(6, face * 0.25));
+      p.open = side === 'L' ? [m.rodL, m.rodL + vis] : [m.rodR - vis, m.rodR];
+      p.unknown = true; p.covered = null; p.coveredMax = null; p.reqExt = null;
+    }
+    return p;
+  });
+
+  // closed coverage
+  if (!stat){
+    const covered = sides.length * face;
+    if (covered < m.RF - 0.01)
+      m.warns.push(`Panels do not close: ${inch(m.RF - covered)} gap on the rod face. ${s.autoW ? '' : 'Suggested finished width (DI method): ' + inch(m.suggest) + ' per panel.'}`);
+    if (oneWay && face > m.RF + 1) m.infos.push(`Panel face (${inch(face)}) is ${inch(face - m.RF)} wider than the rod face (${inch(m.RF)}).`);
+  }
+
+  // glass totals
+  const cL = (m.panels.find(p=>p.side==='L')||{}).covered || 0, cR = (m.panels.find(p=>p.side==='R')||{}).covered || 0;
+  const anyUnknown = m.panels.some(p => p.unknown);
+  m.coveredTotal = anyUnknown ? null : Math.min(W, cL + cR);
+  m.clear = anyUnknown ? null : Math.max(0, W - cL - cR);
+
+  // per-side warnings
+  m.panels.forEach(p => {
+    const nm = p.side === 'L' ? 'Left' : 'Right';
+    if (p.ext > p.dw) m.warns.push(`${nm} rod extension (${inch(p.ext)}) is more than the drywall available (${inch(p.dw)}).`);
+    if (p.unknown) return;
+    if (stat){
+      if (p.covered > 0) m.infos.push(`${nm} stationary panel covers ${inch(p.covered)} of glass (decorative — it does not open).`);
+      return;
+    }
+    if (p.covered > 0){
+      let msg = `<b>${nm} stack covers ${inch(p.covered)} of glass when open.</b> Stack ${inch(p.reqExt)} vs. rod extension ${inch(p.ext)}.`;
+      if (p.reqExt > p.dw) msg += ` Only ${inch(p.dw)} of drywall — even extended to the end of the wall, ${inch(p.coveredMax)} of glass stays covered.`;
+      else msg += ` Extend the ${nm.toLowerCase()} rod to ${inch(p.reqExt)} (drywall allows it) to clear the glass.`;
+      m.warns.push(msg);
+    }
+  });
+  if (!stat && !anyUnknown && m.panels.every(p => p.covered === 0) && !m.warns.length)
+    m.okMsg = 'Open stack fully clears the glass.';
+
+  // yardage
+  m.yard = yardage(s, FW, sides.length);
+  return m;
+}
+
+function yardage(s, FW, nPanels){
+  const fabW = opt(S.fabW), allow = opt(S.cutAllow), rep = opt(S.repeat) || 0;
+  if (s.style === 'rf') return { ok:false, msg:'Ripplefold yardage depends on the track/snap-tape layout — workroom confirmation required.' };
+  if (!fabW || allow == null) return { ok:false, msg:'Enter usable fabric width and the workroom’s header + hem allowance to see an estimate.' };
+  if (FW <= 0 || s.panelL <= 0) return { ok:false, msg:'Finished width and length must be greater than zero.' };
+  const ratio = s.full / 100;
+  const flat = FW * ratio + DI_SIDE_HEMS;
+  const widths = Math.ceil(flat / fabW - 1e-9);
+  let cut = s.panelL + allow;
+  if (rep > 0) cut = Math.ceil(cut / rep - 1e-9) * rep;
+  const totalIn = nPanels * widths * cut;
+  const yards = Math.ceil(totalIn / 36 * 4 - 1e-9) / 4;
+  return { ok:true, ratio, flat, widths, cut, nPanels, yards, rep };
+}
+
+/* ---------------- Drawing ---------------- */
+function mix(a, b, t){
+  const pa = a.match(/\w\w/g).map(h=>parseInt(h,16)), pb = b.match(/\w\w/g).map(h=>parseInt(h,16));
+  return '#' + pa.map((v,i)=>Math.round(v + (pb[i]-v)*t).toString(16).padStart(2,'0')).join('');
+}
+const FABRIC = { light:'#e6dccb', medium:'#cdbb9f', heavy:'#9a8467' };
+
+function gradDefs(id, base, contrast){
+  const dk = mix(base,'#000000', 0.18 + 0.42*contrast), md = mix(base,'#000000', 0.08 + 0.15*contrast);
+  const hi = mix(base,'#ffffff', 0.18 + 0.25*contrast);
+  return `<linearGradient id="${id}" x1="0" x2="1" y1="0" y2="0">
+    <stop offset="0" stop-color="${dk}"/><stop offset="0.22" stop-color="${md}"/>
+    <stop offset="0.5" stop-color="${hi}"/><stop offset="0.78" stop-color="${base}"/>
+    <stop offset="1" stop-color="${dk}"/></linearGradient>`;
+}
+
+function dimH(x1, x2, y, label, color, fs){
+  if (!(x2 - x1 > 0.01)) return '';
+  const t = fs*0.45;
+  return `<g stroke="${color}" fill="${color}" stroke-width="${fs*0.09}">
+    <line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/>
+    <line x1="${x1}" y1="${y-t}" x2="${x1}" y2="${y+t}"/><line x1="${x2}" y1="${y-t}" x2="${x2}" y2="${y+t}"/>
+    <text x="${(x1+x2)/2}" y="${y - fs*0.35}" font-size="${fs}" text-anchor="middle" stroke="none"
+      paint-order="stroke" style="paint-order:stroke;stroke:#efe9df;stroke-width:${fs*0.35}px">${esc(label)}</text></g>`;
+}
+function dimV(x, y1, y2, label, color, fs){
+  if (!(y2 - y1 > 0.01)) return '';
+  const t = fs*0.45, cy = (y1+y2)/2;
+  return `<g stroke="${color}" fill="${color}" stroke-width="${fs*0.09}">
+    <line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/>
+    <line x1="${x-t}" y1="${y1}" x2="${x+t}" y2="${y1}"/><line x1="${x-t}" y1="${y2}" x2="${x+t}" y2="${y2}"/>
+    <text x="${x}" y="${cy}" font-size="${fs}" text-anchor="middle" stroke="none" transform="rotate(-90 ${x} ${cy})" dy="${-fs*0.35}"
+      style="paint-order:stroke;stroke:#efe9df;stroke-width:${fs*0.35}px">${esc(label)}</text></g>`;
+}
+
+function drawPanel(x0, x1, yTop, yBot, n, o){
+  const F = x1 - x0; if (F <= 0.05) return '';
+  n = Math.max(2, Math.round(n));
+  const d = F / (n - 1), fs = o.fs;
+  const amp = o.stack ? Math.min(2.5, d*0.5) : (o.full>=250?1.4:o.full>=200?1.1:o.full>=150?0.8:0.3);
+  let g = `<g opacity="${o.weight==='light'?0.86:1}">`;
+  // folds
+  for (let i = 0; i < n-1; i++){
+    const a = x0 + i*d, b = a + d, mid = (a+b)/2;
+    const front = o.style === 'rf' ? (i % 2 === 0) : true;
+    const dy = o.style === 'rf' ? (front ? amp : -amp*0.4) : amp;
+    g += `<path d="M${a} ${yTop} L${b} ${yTop} L${b} ${yBot} Q${mid} ${yBot+dy} ${a} ${yBot} Z" fill="url(#${front?o.gid:o.gid2})"/>`;
+  }
+  // outline
+  g += `<rect x="${x0}" y="${yTop}" width="${F}" height="${yBot-yTop}" fill="none" stroke="${mix(o.base,'#000000',0.45)}" stroke-width="${fs*0.06}"/>`;
+  if (o.style !== 'rf'){
+    // buckram header line
+    const hb = 4;
+    g += `<line x1="${x0}" y1="${yTop+hb}" x2="${x1}" y2="${yTop+hb}" stroke="${mix(o.base,'#000000',0.3)}" stroke-width="${fs*0.05}" opacity=".6"/>`;
+    if (o.full > 100){
+      const k = o.style === 'pp3' ? 3 : 2;
+      const fw = Math.min(d*0.16, 0.75), tot = k*fw;
+      for (let i = 0; i < n; i++){
+        const x = x0 + i*d;
+        const cx = clamp(x, x0 + tot/2, x1 - tot/2);
+        for (let j = 0; j < k; j++){
+          const fx = cx - tot/2 + j*fw;
+          g += `<rect x="${fx}" y="${yTop+0.2}" width="${fw}" height="${hb-0.4}" rx="${fw*0.45}" fill="${mix(o.base,'#ffffff',0.15)}" stroke="${mix(o.base,'#000000',0.5)}" stroke-width="${fs*0.04}"/>`;
+        }
+        g += `<line x1="${cx-tot/2}" y1="${yTop+hb-0.4}" x2="${cx+tot/2}" y2="${yTop+hb-0.4}" stroke="${mix(o.base,'#000000',0.55)}" stroke-width="${fs*0.07}"/>`;
+        g += `<line x1="${cx}" y1="${yTop+hb}" x2="${cx}" y2="${yBot}" stroke="${mix(o.base,'#000000',0.5)}" stroke-width="${fs*0.05}" opacity=".55"/>`;
+      }
+    }
+  } else {
+    g += `<rect x="${x0}" y="${yTop}" width="${F}" height="1.2" fill="${mix(o.base,'#000000',0.2)}" opacity=".5"/>`;
+  }
+  g += '</g>';
+  // hardware attachments
+  if (o.hw === 'rings'){
+    for (let i = 0; i < n; i++){
+      const x = clamp(x0 + i*d, x0 + 0.6, x1 - 0.6);
+      g += `<line x1="${x}" y1="${o.rodY+0.9}" x2="${x}" y2="${yTop+0.4}" stroke="#4a3b2c" stroke-width="${fs*0.06}"/>`;
+      g += `<circle cx="${x}" cy="${o.rodY}" r="1.05" fill="none" stroke="#4a3b2c" stroke-width="${Math.max(0.22, fs*0.08)}"/>`;
+    }
+  } else {
+    for (let i = 0; i < n; i++){
+      const x = clamp(x0 + i*d, x0 + 0.4, x1 - 0.4);
+      g += `<rect x="${x-0.4}" y="${o.rodY+0.3}" width="0.8" height="${yTop-o.rodY-0.2}" fill="#6b6b6b"/>`;
+    }
+  }
+  return g;
+}
+
+function render(m){
+  const s = m.s, W = s.winW;
+  const left0 = Math.min(-s.dwL, m.rodL) - 6, right0 = Math.max(W + s.dwR, m.rodR) + 6;
+  const fs = Math.max(2.4, (right0 - left0) / 44);
+  const left = left0 - 2.2*fs, right = right0 + 2.2*fs;
+  const glassTop = s.rodAbove + 2, glassBot = glassTop + s.winH;
+  const rodY = 0, yTop = 2.2;
+  const yBot = Math.max(yTop + 4, s.panelL + 1.5);
+  const bottom0 = Math.max(yBot, glassBot + 3);
+  const top = -6.5*fs, bottom = bottom0 + 6.8*fs;
+  const vb = `${left} ${top} ${right-left} ${bottom-top}`;
+  const base = FABRIC[s.weight];
+  const contrast = s.full >= 250 ? 0.95 : s.full >= 200 ? 0.75 : s.full >= 150 ? 0.5 : 0.18;
+  const defs = `<defs>
+    ${gradDefs('gC', base, contrast)}${gradDefs('gS', base, 1)}
+    ${gradDefs('gB', mix(base,'#000000',0.22), contrast)}
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe2ee"/><stop offset="1" stop-color="#eef5f8"/></linearGradient>
+    <pattern id="hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="3" fill="#cfc6b8"/><line x1="0" y1="0" x2="0" y2="3" stroke="#a99d8b" stroke-width="1"/></pattern>
+    <pattern id="amberhatch" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2.4" stroke="#8a5a00" stroke-width="0.7" opacity=".5"/></pattern>
+    <pattern id="redhatch" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2.4" stroke="#b3261e" stroke-width="0.7" opacity=".55"/></pattern>
+  </defs>`;
+
+  function sceneBase(){
+    let g = '';
+    // walls: drywall area + beyond (end of wall)
+    g += `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" fill="url(#hatch)"/>`;
+    g += `<rect x="${-s.dwL}" y="${top}" width="${s.dwL + W + s.dwR}" height="${bottom-top}" fill="#f4efe7"/>`;
+    g += `<line x1="${-s.dwL}" y1="${top}" x2="${-s.dwL}" y2="${bottom}" stroke="#8a7d6a" stroke-width="${fs*0.12}"/>`;
+    g += `<line x1="${W+s.dwR}" y1="${top}" x2="${W+s.dwR}" y2="${bottom}" stroke="#8a7d6a" stroke-width="${fs*0.12}"/>`;
+    // window
+    const tr = 1.25;
+    g += `<rect x="${-tr}" y="${glassTop-tr}" width="${W+2*tr}" height="${s.winH+2*tr}" fill="#fbfaf7" stroke="#b9ae9d" stroke-width="${fs*0.06}"/>`;
+    g += `<rect x="0" y="${glassTop}" width="${W}" height="${s.winH}" fill="url(#glass)" stroke="#6f8796" stroke-width="${fs*0.07}"/>`;
+    const nm = Math.max(1, Math.round(W / 36));
+    for (let i = 1; i < nm; i++) g += `<line x1="${W*i/nm}" y1="${glassTop}" x2="${W*i/nm}" y2="${glassBot}" stroke="#fbfaf7" stroke-width="1.5"/>`;
+    g += `<line x1="0" y1="${glassTop + s.winH*0.5}" x2="${W}" y2="${glassTop + s.winH*0.5}" stroke="#fbfaf7" stroke-width="1.2"/>`;
+    g += `<rect x="${-tr-1}" y="${glassBot+tr}" width="${W+2*tr+2}" height="1.2" fill="#e8e1d5" stroke="#b9ae9d" stroke-width="${fs*0.05}"/>`;
+    return g;
+  }
+  function rod(){
+    let g = '';
+    const L = m.rodL, R = m.rodR;
+    if (s.hw === 'rings'){
+      g += `<rect x="${L}" y="${rodY-0.7}" width="${R-L}" height="1.4" rx="0.7" fill="#4a3b2c"/>`;
+      g += `<circle cx="${L-1.4}" cy="${rodY}" r="1.4" fill="#3c2f23"/><circle cx="${R+1.4}" cy="${rodY}" r="1.4" fill="#3c2f23"/>`;
+    } else {
+      g += `<rect x="${L}" y="${rodY-0.6}" width="${R-L}" height="1.2" fill="#8d8d8d" stroke="#555" stroke-width="${fs*0.05}"/>`;
+      g += `<rect x="${L}" y="${rodY-1.6}" width="1" height="2.2" fill="#555"/><rect x="${R-1}" y="${rodY-1.6}" width="1" height="2.2" fill="#555"/>`;
+    }
+    // rod beyond drywall
+    if (L < -s.dwL) g += `<rect x="${L}" y="${rodY-1.4}" width="${-s.dwL - L}" height="2.8" fill="none" stroke="#b3261e" stroke-dasharray="1,0.6" stroke-width="${fs*0.1}"/>`;
+    if (R > W + s.dwR) g += `<rect x="${W+s.dwR}" y="${rodY-1.4}" width="${R-W-s.dwR}" height="2.8" fill="none" stroke="#b3261e" stroke-dasharray="1,0.6" stroke-width="${fs*0.1}"/>`;
+    return g;
+  }
+  const d = m.data;
+  const visN = (span, stackMode) => {
+    if (d.pleats.val) return d.pleats.val;
+    if (s.style === 'rf') return Math.max(2, Math.floor(m.face / DI_RIPPLE_SNAP) + 1);
+    const nominal = s.full >= 250 ? 3.25 : s.full >= 200 ? 4.5 : s.full >= 150 ? 9 : 10;
+    return Math.max(2, Math.round(m.face / nominal) + 1);
+  };
+  const common = { fs, base, full:s.full, style:s.style, weight:s.weight, hw:s.hw, rodY };
+  const stat = s.draw === 'stationary';
+
+  // ---- CLOSED ----
+  let c = defs + sceneBase() + rod();
+  const panelsC = m.panels.slice().sort((a,b)=> a.side==='R' ? 1 : -1);
+  panelsC.forEach(p => {
+    c += drawPanel(p.closed[0], p.closed[1], yTop, yBot, visN(), {...common, stack:false, gid:'gC', gid2:'gB'});
+  });
+  // dims above
+  const yA = -2.6*fs;
+  c += dimH(m.rodL, 0, yA, 'ext ' + inch(s.extL), '#5b4a36', fs);
+  c += dimH(0, W, yA, 'window ' + inch(W), '#2b2722', fs);
+  c += dimH(W, m.rodR, yA, 'ext ' + inch(s.extR), '#5b4a36', fs);
+  c += dimH(m.rodL, m.rodR, -4.9*fs, 'rod face ' + inch(m.RF), '#5b4a36', fs);
+  const yB1 = bottom0 + 2.2*fs, yB2 = bottom0 + 4.8*fs;
+  c += dimH(-s.dwL, 0, yB1, 'drywall ' + inch(s.dwL), '#6f675d', fs);
+  c += dimH(W, W + s.dwR, yB1, 'drywall ' + inch(s.dwR), '#6f675d', fs);
+  m.panels.forEach(p => c += dimH(p.closed[0], p.closed[1], yB2, (stat ? 'panel face ' : 'face ') + inch(p.closed[1]-p.closed[0]), '#7a6a55', fs));
+  c += dimV(left0 - 0.8*fs, glassTop, glassBot, 'window ' + inch(s.winH), '#2b2722', fs);
+  c += dimV(right0 + 0.9*fs, yTop, yBot, 'length ' + inch(s.panelL), '#7a6a55', fs);
+  $('svgClosed').setAttribute('viewBox', vb);
+  $('svgClosed').innerHTML = c;
+
+  // ---- OPEN ----
+  let o = defs + sceneBase() + rod();
+  m.panels.slice().sort((a,b)=> a.side==='R' ? 1 : -1).forEach(p => {
+    o += drawPanel(p.open[0], p.open[1], yTop, yBot, visN(), {...common, stack: !stat, gid: stat?'gC':'gS', gid2:'gB'});
+    if (p.unknown){
+      o += `<rect x="${p.open[0]}" y="${yTop}" width="${p.open[1]-p.open[0]}" height="${yBot-yTop}" fill="none" stroke="#b3261e" stroke-dasharray="2,1.2" stroke-width="${fs*0.12}"/>`;
+      const cx = (p.open[0]+p.open[1])/2, cy = (glassTop+glassBot)/2;
+      o += `<text x="${cx}" y="${cy}" font-size="${fs*0.85}" fill="#b3261e" text-anchor="middle" transform="rotate(-90 ${cx} ${cy})" style="paint-order:stroke;stroke:#fff;stroke-width:${fs*0.3}px">stack unknown — not to scale</text>`;
+    }
+    if (!p.unknown && p.covered > 0){
+      const gx0 = p.side==='L' ? 0 : W - p.covered;
+      o += `<rect x="${gx0}" y="${glassTop}" width="${p.covered}" height="${s.winH}" fill="url(#${stat?'amberhatch':'redhatch'})" stroke="${stat?'#8a5a00':'#b3261e'}" stroke-width="${fs*0.12}" stroke-dasharray="1.5,0.8"/>`;
+    }
+  });
+  m.panels.forEach(p => {
+    if (p.unknown) o += dimH(p.open[0], p.open[1], yA, 'stack ?', '#b3261e', fs);
+    else o += dimH(p.open[0], p.open[1], yA, (stat ? 'panel ' : 'stack ') + inch(p.open[1]-p.open[0]), '#5b4a36', fs);
+  });
+  if (!stat){
+    m.panels.forEach(p => {
+      const ext = p.side==='L' ? [m.rodL, 0] : [W, m.rodR];
+      o += dimH(ext[0], ext[1], -4.9*fs, 'ext ' + inch(ext[1]-ext[0]), '#6f675d', fs);
+    });
+  }
+  // glass covered / clear
+  m.panels.forEach(p => {
+    if (!p.unknown && p.covered > 0){
+      const g0 = p.side==='L' ? 0 : W - p.covered, g1 = g0 + p.covered;
+      o += dimH(g0, g1, yB1, (stat?'decorative ':'covers ') + inch(p.covered), stat?'#8a5a00':'#b3261e', fs);
+    }
+  });
+  if (m.clear != null){
+    const cL = (m.panels.find(p=>p.side==='L')||{}).covered || 0;
+    if (m.clear > 0) o += dimH(cL, cL + m.clear, yB2, 'clear glass ' + inch(m.clear), '#2f6b3a', fs);
+  }
+  $('svgOpen').setAttribute('viewBox', vb);
+  $('svgOpen').innerHTML = o;
+}
+
+/* ---------------- Text output ---------------- */
+function renderText(m){
+  const s = m.s, d = m.data, W = s.winW, stat = s.draw === 'stationary';
+  const drawName = {left:'one-way, stacks left', right:'one-way, stacks right', center:'center split pair', stationary:'stationary panels'}[s.draw];
+  const styleName = {pp2:'2-finger pinch pleat', pp3:'3-finger pinch pleat', rf:'ripplefold'}[s.style];
+  const hwName = s.hw === 'rings' ? 'decorative rod + rings' : 'traverse track';
+  $('closedSub').textContent = `${styleName}, ${s.full}%, ${drawName}`;
+  $('openSub').textContent = stat ? 'stationary — panels do not move' : hwName;
+
+  // summary stats
+  const stackTxt = d.stack.val != null ? inch(d.stack.val) : '—';
+  const covTxt = stat ? 'n/a' : (m.coveredTotal == null ? '?' : inch(m.coveredTotal));
+  const bad = !stat && m.coveredTotal != null && m.coveredTotal > 0;
+  $('summary').innerHTML = `
+    <div class="stat"><div class="k">Pleats / panel</div><div class="v">${esc(d.pleats.val!=null ? d.pleats.text : '—')}</div>${badge(d.pleats.st)}</div>
+    <div class="stat"><div class="k">${stat?'Operating stackback':'Stack / panel'}</div><div class="v">${stat?'n/a':esc(stackTxt)}</div>${stat?'<span class="src">stationary</span>':badge(d.stack.st)}</div>
+    <div class="stat ${bad?'bad':(!stat && m.coveredTotal===0?'good':'')}"><div class="k">Glass covered when open</div><div class="v">${covTxt}</div>${!stat && m.coveredTotal==null?badge('missing'):''}</div>
+    <div class="stat"><div class="k">Clear glass when open</div><div class="v">${m.clear==null?'?':inch(m.clear)} <span class="src">of ${inch(W)}</span></div></div>`;
+
+  // warnings
+  let w = m.warns.map(x => `<div class="warn">⚠ ${x}</div>`).join('');
+  if (['missing'].includes(d.stack.st) && !stat) w += `<div class="warn info">Stackback: <b>Workroom confirmation required</b> — ${esc(d.stack.src)} Enter a confirmed stack in the overrides to check glass clearance.</div>`;
+  w += m.infos.map(x => `<div class="warn info">${x}</div>`).join('');
+  if (m.okMsg) w = `<div class="warn ok">✓ ${m.okMsg}</div>` + w;
+  $('warns').innerHTML = w;
+
+  // table
+  const cols = ['L','R'];
+  const P = side => m.panels.find(p => p.side === side);
+  const cell = (side, fn) => { const p = P(side); return p ? fn(p) : '<span class="src">no panel</span>'; };
+  const sv = (v) => v.val != null ? `${esc(v.text)}${badge(v.st)}<div class="src">${esc(v.src)}</div>` : `${badge('missing')}<div class="src">${esc(v.src)}</div>`;
+  let rows = [];
+  rows.push(['Rod face (bracket to bracket)', `${inch(m.RF)} <span class="src">= ${inch(s.extL)} + ${inch(W)} + ${inch(s.extR)}</span>`, null]);
+  rows.push(['Finished width per panel', `${inch(s.panelW)}${badge(m.panelWsrc)}<div class="src">${m.panelWsrc==='di' ? (s.draw==='center' ? 'DI: (rod face + 2 returns + overlap) ÷ 2' : 'DI: rod face + one return, no overlap') : (m.suggest!=null ? 'DI-method suggestion: '+inch(m.suggest) : '')}</div>`, null]);
+  rows.push(['Panel face on rod (width − return)', inch(m.face), null]);
+  rows.push(['Pleats per panel', sv(d.pleats), null]);
+  rows.push([s.style==='rf' ? 'Snap spacing' : 'Spacing between pleats', sv(d.spacing), null]);
+  if (stat){
+    rows.push(['Operating stackback', 'n/a — stationary panels do not stack', null]);
+    rows.push(['Decorative coverage per side', null, p => inch(p.closed[1]-p.closed[0]) + ' <span class="src">of rod face</span>']);
+  } else {
+    rows.push(['Estimated open stackback per panel', sv(d.stack), null]);
+  }
+  rows.push(['Drywall available', null, p => inch(p.dw)]);
+  rows.push(['Rod extension (entered)', null, p => inch(p.ext) + (p.ext > p.dw ? ' <span class="badge b-missing">past drywall</span>' : '')]);
+  rows.push([stat ? 'Extension to keep panel off glass' : 'Required extension to clear glass', null, p => p.reqExt==null ? badge('missing') : inch(p.reqExt) + (p.reqExt > p.dw ? ' <span class="badge b-missing">exceeds drywall</span>' : '')]);
+  rows.push([stat ? 'Glass covered (decorative)' : 'Glass covered when open', null, p => p.covered==null ? badge('missing') : `<span style="color:${p.covered>0&&!stat?'#b3261e':'inherit'}">${inch(p.covered)}</span>`]);
+  rows.push([stat ? 'Glass covered if rod at end of wall' : 'Glass covered with rod to end of drywall', null, p => p.coveredMax==null ? badge('missing') : inch(p.coveredMax)]);
+  let h = `<tr><th></th><th>Left</th><th>Right</th></tr>`;
+  rows.forEach(([k, both, fn]) => {
+    if (both != null) h += `<tr><td>${k}</td><td class="v" colspan="2">${both}</td></tr>`;
+    else h += `<tr><td>${k}</td>${cols.map(sd => `<td class="v">${cell(sd, fn)}</td>`).join('')}</tr>`;
+  });
+  $('tbl').innerHTML = h;
+
+  // yardage
+  const y = m.yard;
+  $('yard').innerHTML = y.ok
+    ? `<div class="stat" style="margin-bottom:6px"><div class="k">Estimated face fabric</div><div class="v">${y.yards.toFixed(2)} yd</div>${badge('estimate')}</div>
+       <div class="src">${y.nPanels} panel(s) × ${y.widths} width(s) × ${inch(y.cut)} cut length ÷ 36.<br>
+       Flat width per panel = ${inch(s.panelW)} × ${y.ratio} fullness + 6" side hems (DI: double 1½") = ${inch(y.flat)}.<br>
+       Cut length = finished length + your allowance${y.rep>0?', rounded up to the '+inch(y.rep)+' repeat':''}. Lining and seam allowances not included. Confirm with the workroom.</div>`
+    : `<div>${badge(s.style==='rf'?'missing':'input')}</div><p class="src">${esc(y.msg)}</p>`;
+
+  // print summary
+  $('printSummary').innerHTML = `<b>Job inputs:</b> Window ${inch(W)} W × ${inch(s.winH)} H · Drywall L ${inch(s.dwL)} / R ${inch(s.dwR)} · Rod ext L ${inch(s.extL)} / R ${inch(s.extR)} · ${hwName} · ${styleName} · ${s.full}% fullness · ${drawName} · ${s.weight} fabric · Panel ${inch(s.panelW)} W × ${inch(s.panelL)} L · Returns ${inch(s.ret)} · Overlap ${inch(s.ovl)} · Printed ${new Date().toLocaleDateString()}`;
+}
+
+/* ---------------- Controls ---------------- */
+function syncControls(){
+  document.querySelectorAll('[data-k]').forEach(el => {
+    const k = el.dataset.k;
+    if (el.type === 'radio') el.checked = String(S[k]) === el.value;
+    else if (el.type === 'checkbox') el.checked = !!S[k];
+    else el.value = S[k];
+  });
+}
+function update(){
+  const m = compute();
+  // reflect computed panel width in the field when auto
+  const pw = $('panelW');
+  const autoActive = S.autoW && m.suggest != null;
+  pw.disabled = autoActive;
+  if (autoActive) pw.value = Math.round(m.s.panelW * 8) / 8;
+  document.querySelector('input[name=hw][value=rings]').disabled = S.style === 'rf';
+  $('ovl').disabled = S.draw !== 'center';
+  render(m);
+  renderText(m);
+  window.__lastModel = m;
+}
+document.querySelectorAll('[data-k]').forEach(el => {
+  const h = () => {
+    const k = el.dataset.k;
+    if (el.type === 'radio'){ if (el.checked) S[k] = el.value; }
+    else if (el.type === 'checkbox'){
+      S[k] = el.checked;
+      if (k === 'autoW' && !el.checked) S.panelW = parseFloat($('panelW').value) || S.panelW;
+    }
+    else S[k] = el.value;
+    if (k === 'style' && S.style === 'rf' && S.hw === 'rings'){ S.hw = 'traverse'; syncControls(); }
+    update();
+  };
+  el.addEventListener('input', h); el.addEventListener('change', h);
+});
+$('btnReset').addEventListener('click', () => { S = {...DEFAULTS}; syncControls(); update(); });
+$('btnPrint').addEventListener('click', () => window.print());
+syncControls(); update();
+</script>
+</body>
+</html>
