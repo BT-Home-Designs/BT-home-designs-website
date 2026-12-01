@@ -61,6 +61,7 @@ td.v{font-weight:600;white-space:nowrap}
 .badge{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:10px;margin-left:6px;white-space:nowrap;vertical-align:1px}
 .b-chart{background:#e4ecf6;color:#1f4f86}
 .b-confirmed{background:var(--ok-bg);color:var(--ok)}
+.b-reference{background:var(--est-bg);color:var(--est);border:1px solid #e3c98f}
 .b-override{background:#efe4f6;color:#5b2a86}
 .b-di{background:#e6f1f1;color:#1d5f5f}
 .b-estimate{background:var(--est-bg);color:var(--est)}
@@ -178,14 +179,14 @@ details.card li{margin:4px 0}
       <details class="card" style="margin-top:12px" open>
         <summary>Sources &amp; how numbers are chosen</summary>
         <ul>
-          <li><span class="badge b-chart">DrapeMax chart</span> DrapeMax (Oxford House) Pinch Pleat Stacking Charts, 200% and 250% fullness, 2- and 3-finger pleats, per-panel widths 26"–168". Stack = "About X" + 3½" overlap, as printed.</li>
-          <li><span class="badge b-confirmed">Workroom confirmed</span> Written DrapeMax confirmation for one order: 2-finger pinch pleat, 150%, 135"–142" finished width → 15–16 pleats, about 9" apart, about 20" stack. Used <b>only</b> for that configuration.</li>
+          <li><span class="badge b-chart">DrapeMax chart</span> DrapeMax (Oxford House) Pinch Pleat Stacking Charts, 200% and 250% fullness, 2- and 3-finger pleats, per-panel widths 26"–168". The chart prints the open stack as "About X" <i>plus</i> an additional 3½" overlap. The tool keeps these separate: <b>center split</b> uses the combined figure (published stack + 3½" overlap, labeled "combined"); <b>one-way draw</b> uses the published open stack only, because a one-way panel has no center overlap — confirm one-way stack with the workroom.</li>
+          <li><span class="badge b-reference">Job-specific reference estimate</span> DrapeMax's written figures for one particular order: 2-finger pinch pleat, 150%, 135"–142" finished width → 15–16 pleats, about 9" apart, about 20" stack. Shown only for that configuration and treated as an <b>estimate</b>, because the original order's specifications (fabric, lining, hardware, returns) are not confirmed to match your job. If the workroom confirms a match, enter its values as overrides.</li>
           <li><span class="badge b-di">Decorator Industries</span> Rod face / finished width method (one-way: rod face + one return; pair: rod face + both returns + overlap), side hems (double 1½"), ripplefold snaps 4¼" on center at 60/80/100/120% fullness.</li>
           <li><span class="badge b-estimate">Estimate</span> Linear interpolation between two adjacent rows of the <i>same</i> DrapeMax chart (same pleat style and fullness) — never across fullness, pleat style, hardware or fabric weight. Yardage is always an estimate.</li>
           <li><span class="badge b-override">Override</span> A value you typed in from the workroom. Replaces the source value.</li>
-          <li><span class="badge b-missing">Workroom confirmation required</span> No source covers this configuration (e.g. 100% pinch pleat, 150% outside the confirmed order, ripplefold stack, widths beyond the charts).</li>
+          <li><span class="badge b-missing">Workroom confirmation required</span> No source covers this configuration (e.g. 100% pinch pleat, 150% outside the reference order, ripplefold stack, widths beyond the charts).</li>
         </ul>
-        <p class="src"><b>DrapeMax vs Decorator Industries:</b> Decorator Industries publishes no pleat counts or stack dimensions, so live pleat/stack numbers come from DrapeMax (your workroom). The sources differ on allowances: DrapeMax charts use 3½" returns and 3½" overlap; DI specs list 4" returns and 3½" overlap, and DI's measuring page adds 6" for center overlap. The return/overlap fields are editable — confirm with the workroom. The 150% figures (9" spacing, ~20" stack) do not follow the 200% chart pattern; that is why they are applied only to the confirmed order range. The DrapeMax charts do not state traverse vs rings.</p>
+        <p class="src"><b>DrapeMax vs Decorator Industries:</b> Decorator Industries publishes no pleat counts or stack dimensions, so live pleat/stack numbers come from DrapeMax (your workroom). The sources differ on allowances: DrapeMax charts use 3½" returns and 3½" overlap; DI specs list 4" returns and 3½" overlap, and DI's measuring page adds 6" for center overlap. The return/overlap fields are editable — confirm with the workroom. The 150% figures (9" spacing, ~20" stack) do not follow the 200% chart pattern; that is why they are shown only for the reference order range, and only as an estimate. The DrapeMax charts do not state traverse vs rings.</p>
       </details>
     </div>
   </div>
@@ -205,7 +206,7 @@ const CHARTS = {
         stack:[14,18,26,35,41,47,53,59,65,71,75,80] }
 };
 const CHART_OVERLAP = 3.5;          // "+ 3 1/2" (Overlap)" printed in the stack column
-const ANCHOR150 = { minW:135, maxW:142, pleats:[15,16], spacing:9, stack:20 }; // 2-finger, written confirmation
+const ANCHOR150 = { minW:135, maxW:142, pleats:[15,16], spacing:9, stack:20 }; // 2-finger, job-specific reference (one order) — estimate only
 const DI_RIPPLE_SNAP = 4.25;        // Decorator Industries ripplefold snap spacing
 const DI_RIPPLE_FULL = [60,80,100,120];
 const DI_SIDE_HEMS = 6;             // double 1 1/2" side hem each side = 3" x 2
@@ -230,7 +231,7 @@ function inch(x){
   return (neg?'-':'') + (fr ? (w ? w+' '+fr : fr) : String(w)) + '"';
 }
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-const BADGE = { chart:'DrapeMax chart', confirmed:'Workroom confirmed', override:'Override', di:'Decorator Industries',
+const BADGE = { chart:'DrapeMax chart', confirmed:'Workroom confirmed', reference:'Job-specific reference estimate', override:'Override', di:'Decorator Industries',
                 estimate:'Estimate', missing:'Workroom confirmation required', input:'Your input', na:'' };
 function badge(st){ return st && BADGE[st] ? `<span class="badge b-${st}">${BADGE[st]}</span>` : ''; }
 
@@ -238,7 +239,16 @@ function badge(st){ return st && BADGE[st] ? `<span class="badge b-${st}">${BADG
 function V(val, text, st, src){ return { val, text, st, src }; }
 const MISSING = (why) => V(null, 'Workroom confirmation required', 'missing', why);
 
-function lookup(style, full, W){
+function stackV(pub, st, pfx, src, draw){
+  if (draw === 'center'){
+    const comb = pub + CHART_OVERLAP;
+    const v = V(comb, `${pfx}${inch(comb)} combined`, st, src + ` Combined = published open stack ${inch(pub)} + additional ${inch(CHART_OVERLAP)} overlap (center pair).`);
+    v.pub = pub; v.ovl = CHART_OVERLAP; return v;
+  }
+  const v = V(pub, `${pfx}${inch(pub)}`, st, src + ` Published open stack only; the chart's additional ${inch(CHART_OVERLAP)} overlap is not added (no center overlap on one-way draw).`);
+  v.pub = pub; v.ovl = 0; return v;
+}
+function lookup(style, full, W, draw){
   const out = { notes:[] };
   if (style === 'rf'){
     out.pleats = MISSING('No source gives a ripplefold snap/carrier count per width.');
@@ -260,11 +270,12 @@ function lookup(style, full, W){
   }
   if (full === 150){
     if (style === 'pp2' && W >= ANCHOR150.minW - 1e-6 && W <= ANCHOR150.maxW + 1e-6){
-      const src = 'DrapeMax written confirmation for a 135"–142" 2-finger 150% order.';
+      const src = 'Job-specific reference estimate: DrapeMax written figures for one 2-finger 150% order at 135"–142". Original order specs not confirmed to match this job.';
       const p = W < (ANCHOR150.minW + ANCHOR150.maxW)/2 ? 15 : 16;
-      out.pleats = V(p, '15–16', 'confirmed', src);
-      out.spacing = V(ANCHOR150.spacing, 'about 9"', 'confirmed', src);
-      out.stack = V(ANCHOR150.stack, 'about 20"', 'confirmed', src);
+      out.pleats = V(p, '15–16', 'reference', src);
+      out.spacing = V(ANCHOR150.spacing, 'about 9"', 'reference', src);
+      out.stack = V(ANCHOR150.stack, 'about 20"', 'reference', src + ' Stack quoted as one figure; no overlap breakdown given.');
+      out.notes.push('150% values are a <b>job-specific reference estimate</b> from one DrapeMax order, not a published spec. Unless the workroom confirms this job matches that order\'s specifications, treat them as estimates. Enter workroom-confirmed values in the overrides.');
     } else {
       const why = style === 'pp2'
         ? 'The 150% confirmation covers 135"–142" finished width only; charts start at 200%.'
@@ -283,20 +294,19 @@ function lookup(style, full, W){
   const sty = style === 'pp3' ? '3-finger' : '2-finger';
   if (exact >= 0){
     const src = `DrapeMax ${full}% chart, ${CHART_W[exact]}" row (${sty}).`;
-    const st = C.stack[exact] + CHART_OVERLAP;
     out.pleats = V(C.pleats[exact], String(C.pleats[exact]), 'chart', src);
     out.spacing = V(C.spacing[exact], inch(C.spacing[exact]), 'chart', src);
-    out.stack = V(st, `about ${inch(st)}`, 'chart', src + ` "About ${C.stack[exact]}" + 3½" overlap".`);
+    out.stack = stackV(C.stack[exact], 'chart', 'about ', src + ` Printed: "About ${C.stack[exact]}" + 3½" (Overlap)".`, draw);
     return out;
   }
   let i = 0; while (CHART_W[i+1] < W) i++;
   const a = CHART_W[i], b = CHART_W[i+1], t = (W - a) / (b - a);
   const L = (arr) => arr[i] + (arr[i+1] - arr[i]) * t;
   const src = `Estimate: interpolated between DrapeMax ${full}% chart rows ${a}" and ${b}".`;
-  const p = Math.round(L(C.pleats)), sp = L(C.spacing), st = L(C.stack) + CHART_OVERLAP;
+  const p = Math.round(L(C.pleats)), sp = L(C.spacing), pub = L(C.stack);
   out.pleats = V(p, '≈ ' + p, 'estimate', src);
   out.spacing = V(sp, '≈ ' + inch(sp), 'estimate', src);
-  out.stack = V(st, '≈ ' + inch(st), 'estimate', src + ' Includes 3½" overlap.');
+  out.stack = stackV(pub, 'estimate', '≈ ', src, draw);
   return out;
 }
 
@@ -323,7 +333,7 @@ function compute(){
 
   const FW = s.panelW, face = Math.max(0, FW - s.ret);
   m.face = face;
-  const data = lookup(s.style, s.full, FW);
+  const data = lookup(s.style, s.full, FW, s.draw);
   data.notes.forEach(n => m.infos.push(n));
   // overrides
   const oS = opt(S.ovStack), oP = opt(S.ovPleats), oSp = opt(S.ovSpacing);
@@ -331,11 +341,11 @@ function compute(){
   if (oP != null){ const p = Math.round(oP); data.pleats = V(p, String(p), 'override', 'Your workroom-confirmed pleat count.'); }
   if (oSp != null) data.spacing = V(oSp, inch(oSp), 'override', 'Your workroom-confirmed pleat spacing.');
   m.data = data;
-  if (s.hw === 'rings' && ['chart','confirmed','estimate'].includes(data.stack.st))
+  if (s.hw === 'rings' && ['chart','reference','estimate'].includes(data.stack.st))
     m.infos.push('DrapeMax charts do not state traverse vs. rings. Stack on a ring rod may differ — confirm with the workroom.');
   if (s.draw === 'left' || s.draw === 'right')
     if (['chart','estimate'].includes(data.stack.st))
-      m.infos.push('Chart stack includes the 3½" overlap as printed. A one-way panel has no center overlap, so the actual stack may be slightly less (shown conservatively).');
+      m.infos.push(`One-way draw: using the DrapeMax <b>published open stack only</b> (${inch(data.stack.pub)}). The chart's additional 3½" overlap applies to center-overlap pairs and is not added here. Confirm the one-way stack with the workroom.`);
 
   // panels
   const sides = s.draw === 'left' ? ['L'] : s.draw === 'right' ? ['R'] : ['L','R'];
@@ -639,7 +649,7 @@ function renderText(m){
   $('openSub').textContent = stat ? 'stationary — panels do not move' : hwName;
 
   // summary stats
-  const stackTxt = d.stack.val != null ? inch(d.stack.val) : '—';
+  const stackTxt = d.stack.val != null ? inch(d.stack.val) + (d.stack.pub != null && d.stack.ovl > 0 ? ' combined' : '') : '—';
   const covTxt = stat ? 'n/a' : (m.coveredTotal == null ? '?' : inch(m.coveredTotal));
   const bad = !stat && m.coveredTotal != null && m.coveredTotal > 0;
   $('summary').innerHTML = `
@@ -671,6 +681,12 @@ function renderText(m){
     rows.push(['Decorative coverage per side', null, p => inch(p.closed[1]-p.closed[0]) + ' <span class="src">of rod face</span>']);
   } else {
     rows.push(['Estimated open stackback per panel', sv(d.stack), null]);
+    if (d.stack.pub != null){
+      rows.push(['DrapeMax published open stack', `${inch(d.stack.pub)}${badge(d.stack.st)}`, null]);
+      rows.push(['DrapeMax additional overlap', d.stack.ovl > 0
+        ? `+ ${inch(d.stack.ovl)} <span class="src">center pair — included in the combined stack above</span>`
+        : `not added <span class="src">one-way draw has no center overlap; confirm one-way stack with the workroom</span>`, null]);
+    }
   }
   rows.push(['Drywall available', null, p => inch(p.dw)]);
   rows.push(['Rod extension (entered)', null, p => inch(p.ext) + (p.ext > p.dw ? ' <span class="badge b-missing">past drywall</span>' : '')]);
@@ -687,10 +703,10 @@ function renderText(m){
   // yardage
   const y = m.yard;
   $('yard').innerHTML = y.ok
-    ? `<div class="stat" style="margin-bottom:6px"><div class="k">Estimated face fabric</div><div class="v">${y.yards.toFixed(2)} yd</div>${badge('estimate')}</div>
+    ? `<div class="stat" style="margin-bottom:6px"><div class="k">Preliminary fabric estimate — not an order quantity</div><div class="v">${y.yards.toFixed(2)} yd</div>${badge('estimate')}</div>
        <div class="src">${y.nPanels} panel(s) × ${y.widths} width(s) × ${inch(y.cut)} cut length ÷ 36.<br>
        Flat width per panel = ${inch(s.panelW)} × ${y.ratio} fullness + 6" side hems (DI: double 1½") = ${inch(y.flat)}.<br>
-       Cut length = finished length + your allowance${y.rep>0?', rounded up to the '+inch(y.rep)+' repeat':''}. Lining and seam allowances not included. Confirm with the workroom.</div>`
+       Cut length = finished length + your allowance${y.rep>0?', rounded up to the '+inch(y.rep)+' repeat':''}. <br><b>Not included — must be confirmed with the workroom:</b> lining, seam allowances, and any other workroom requirements not accounted for here (e.g. pattern match, shrinkage, cutting/waste, returns or overlap handling).</div>`
     : `<div>${badge(s.style==='rf'?'missing':'input')}</div><p class="src">${esc(y.msg)}</p>`;
 
   // print summary
