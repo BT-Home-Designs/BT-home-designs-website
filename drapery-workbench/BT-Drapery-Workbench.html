@@ -102,22 +102,35 @@ details.card li{margin:4px 0}
 <div class="wrap">
 <aside id="controls">
   <h2>Window</h2>
-  <div class="row"><label for="winW">Window / glass width</label><input type="number" id="winW" data-k="winW" min="1" step="0.125"></div>
-  <div class="row"><label for="winH">Window height</label><input type="number" id="winH" data-k="winH" min="1" step="0.125"></div>
-  <div class="row"><label for="rodAbove">Rod height above glass</label><input type="number" id="rodAbove" data-k="rodAbove" min="0" step="0.25"></div>
-  <div class="row"><label for="dwL">Drywall available — left</label><input type="number" id="dwL" data-k="dwL" min="0" step="0.25"></div>
-  <div class="row"><label for="dwR">Drywall available — right</label><input type="number" id="dwR" data-k="dwR" min="0" step="0.25"></div>
+  <div class="row"><label for="winW">Glass width</label><input type="number" id="winW" data-k="winW" min="1" step="0.125"></div>
+  <div class="row"><label for="winH">Glass height</label><input type="number" id="winH" data-k="winH" min="1" step="0.125"></div>
+  <div class="row"><label for="trimL">Trim width — left</label><input type="number" id="trimL" data-k="trimL" min="0" step="0.125"></div>
+  <div class="row"><label for="trimR">Trim width — right</label><input type="number" id="trimR" data-k="trimR" min="0" step="0.125"></div>
+  <div class="row"><label for="trimTop">Top trim height</label><input type="number" id="trimTop" data-k="trimTop" min="0" step="0.125"></div>
+  <div class="row"><label for="sillH">Bottom trim / sill height</label><input type="number" id="sillH" data-k="sillH" min="0" step="0.125"></div>
+  <div class="row"><label for="sillProj">Sill projection from wall</label><input type="number" id="sillProj" data-k="sillProj" min="0" step="0.125"></div>
+  <div class="row"><label for="sillFloor">Bottom of sill to finished floor</label><input type="number" id="sillFloor" data-k="sillFloor" min="0" step="0.25"></div>
+  <div class="row"><label for="ceilH">Floor to ceiling (optional)</label><input type="number" id="ceilH" data-k="ceilH" min="0" step="0.25" placeholder="—"></div>
+  <div class="row"><label for="rodAbove">Rod height above top of trim</label><input type="number" id="rodAbove" data-k="rodAbove" min="0" step="0.25"></div>
+  <div class="row"><label for="dwL">Drywall beyond trim — left</label><input type="number" id="dwL" data-k="dwL" min="0" step="0.25"></div>
+  <div class="row"><label for="dwR">Drywall beyond trim — right</label><input type="number" id="dwR" data-k="dwR" min="0" step="0.25"></div>
+  <div class="hint">Drywall is measured from the <b>outside edge of the trim</b> to the end of the wall. Trim is never counted as stack space.</div>
 
   <h2>Hardware</h2>
   <div class="seg">
     <label><input type="radio" name="hw" value="traverse" data-k="hw"><span>Traverse track</span></label>
     <label><input type="radio" name="hw" value="rings" data-k="hw"><span>Decorative rod + rings</span></label>
   </div>
+  <div class="hint" style="margin-top:6px">Measure rod extensions from:</div>
+  <div class="seg">
+    <label><input type="radio" name="extRef" value="glass" data-k="extRef"><span>Glass edge</span></label>
+    <label><input type="radio" name="extRef" value="trim" data-k="extRef"><span>Outside trim edge</span></label>
+  </div>
   <div class="row"><label for="extL">Rod extension — left</label><input type="number" id="extL" data-k="extL" min="0" step="0.25"></div>
   <div class="row"><label for="extR">Rod extension — right</label><input type="number" id="extR" data-k="extR" min="0" step="0.25"></div>
   <div class="row"><label for="ret">Return (each end)</label><input type="number" id="ret" data-k="ret" min="0" step="0.25"></div>
   <div class="row"><label for="ovl">Center overlap (pair)</label><input type="number" id="ovl" data-k="ovl" min="0" step="0.25"></div>
-  <div class="hint">Extension is measured from the glass edge to the rod end. Defaults 3½" return / 3½" overlap = DrapeMax chart.</div>
+  <div class="hint" id="extHint">Extension is measured to the rod end. Return = rod face to wall (Decorator Industries). Defaults 3½" return / 3½" overlap = DrapeMax chart.</div>
 
   <h2>Draw</h2>
   <div class="seg">
@@ -148,7 +161,7 @@ details.card li{margin:4px 0}
   <div class="hint">Fabric weight changes the drawing only — no source supplies weight-based stack data.</div>
   <label class="chk"><input type="checkbox" id="autoW" data-k="autoW"> Calculate panel width from rod (DI method)</label>
   <div class="row"><label for="panelW">Finished width per panel</label><input type="number" id="panelW" data-k="panelW" min="0" step="0.25"></div>
-  <div class="row"><label for="panelL">Finished length</label><input type="number" id="panelL" data-k="panelL" min="0" step="0.25"></div>
+  <div class="row"><label for="panelL">Finished length (from rod line)</label><input type="number" id="panelL" data-k="panelL" min="0" step="0.25"></div>
 
   <h2>Workroom-confirmed overrides</h2>
   <div class="hint">Leave blank to use the source data. Values apply to each panel.</div>
@@ -169,7 +182,7 @@ details.card li{margin:4px 0}
     <div class="card"><h3>Closed <span id="closedSub"></span></h3><svg class="view" id="svgClosed" role="img" aria-label="Drapery closed"></svg></div>
     <div class="card"><h3>Fully open <span id="openSub"></span></h3><svg class="view" id="svgOpen" role="img" aria-label="Drapery open"></svg></div>
   </div>
-  <div class="hint" style="margin:6px 2px 0">Drawn to scale from your inches. Hatched gray = beyond the available drywall · red hatching = glass blocked by the open stack · amber hatching = glass covered by stationary decorative panels · red dashed rod = rod past the drywall.</div>
+  <div class="hint" style="margin:6px 2px 0">Drawn to scale from your inches. White = window trim and sill · floor shown at finished floor level · hatched gray = beyond the available drywall · red hatching = glass blocked by the open stack · amber hatching = trim covered by the open stack, or glass covered by stationary decorative panels · red dashed rod = rod past the drywall.</div>
   <div class="summary" id="summary"></div>
   <div class="warns" id="warns"></div>
   <div class="grid2">
@@ -211,8 +224,9 @@ const DI_RIPPLE_SNAP = 4.25;        // Decorator Industries ripplefold snap spac
 const DI_RIPPLE_FULL = [60,80,100,120];
 const DI_SIDE_HEMS = 6;             // double 1 1/2" side hem each side = 3" x 2
 
-const DEFAULTS = { winW:72, winH:72, rodAbove:4, dwL:36, dwR:36, extL:30, extR:30, ret:3.5, ovl:3.5,
-  hw:'traverse', draw:'center', style:'pp2', full:'200', weight:'medium', autoW:true, panelW:62, panelL:84,
+const DEFAULTS = { winW:72, winH:72, trimL:3.5, trimR:3.5, trimTop:3.5, sillH:3.5, sillProj:1.5, sillFloor:30, ceilH:'', extRef:'glass',
+  rodAbove:4, dwL:36, dwR:36, extL:30, extR:30, ret:3.5, ovl:3.5,
+  hw:'traverse', draw:'center', style:'pp2', full:'200', weight:'medium', autoW:true, panelW:62, panelL:112,
   ovStack:'', ovPleats:'', ovSpacing:'', fabW:'', cutAllow:'', repeat:'' };
 
 let S = {...DEFAULTS};
@@ -315,6 +329,8 @@ function compute(){
   const s = {
     winW: num(S.winW, 1), winH: num(S.winH, 1), rodAbove: num(S.rodAbove), dwL: num(S.dwL), dwR: num(S.dwR),
     extL: num(S.extL), extR: num(S.extR), ret: num(S.ret), ovl: num(S.ovl), panelL: num(S.panelL),
+    trimL: num(S.trimL), trimR: num(S.trimR), trimTop: num(S.trimTop), sillH: num(S.sillH), sillProj: num(S.sillProj),
+    sillFloor: num(S.sillFloor), ceilH: opt(S.ceilH), extRef: S.extRef === 'trim' ? 'trim' : 'glass',
     hw: S.hw, draw: S.draw, style: S.style, full: parseInt(S.full,10), weight: S.weight, autoW: !!S.autoW
   };
   const m = { s, warns:[], infos:[] };
@@ -323,7 +339,17 @@ function compute(){
     s.hw = 'traverse';
   }
   const W = s.winW;
-  m.rodL = -s.extL; m.rodR = W + s.extR; m.RF = s.extL + W + s.extR;
+  // Rod ends: extensions are measured from the glass edge or the outside trim edge (selector).
+  m.refName = s.extRef === 'trim' ? 'outside trim edge' : 'glass edge';
+  const offL = s.extRef === 'trim' ? s.trimL : 0, offR = s.extRef === 'trim' ? s.trimR : 0;
+  m.rodL = -(s.extL + offL); m.rodR = W + s.extR + offR; m.RF = m.rodR - m.rodL;
+  m.trimW = W + s.trimL + s.trimR;
+  // Vertical positions, measured down from the rod line (y = 0).
+  const v = { trimTop: s.rodAbove };
+  v.glassTop = v.trimTop + s.trimTop; v.glassBot = v.glassTop + s.winH; v.sillBot = v.glassBot + s.sillH;
+  v.floor = v.sillBot + s.sillFloor; v.hem = s.panelL;
+  v.ceiling = s.ceilH != null && s.ceilH > 0 ? v.floor - s.ceilH : null;
+  m.v = v;
   const oneWay = s.draw === 'left' || s.draw === 'right';
   // DI method suggested finished width
   m.suggest = oneWay ? m.RF + s.ret : s.draw === 'center' ? (m.RF + 2*s.ret + s.ovl) / 2 : null;
@@ -352,24 +378,31 @@ function compute(){
   const stat = s.draw === 'stationary';
   const S_ = data.stack.val;
   m.panels = sides.map(side => {
-    const ext = side === 'L' ? s.extL : s.extR, dw = side === 'L' ? s.dwL : s.dwR;
-    const p = { side, ext, dw };
+    const ext = side === 'L' ? s.extL : s.extR, dw = side === 'L' ? s.dwL : s.dwR, trim = side === 'L' ? s.trimL : s.trimR;
+    const g = side === 'L' ? -m.rodL : m.rodR - W;     // rod end beyond the glass edge
+    const wall = trim + dw;                             // end of drywall beyond the glass edge
+    const refOff = s.extRef === 'trim' ? trim : 0;
+    const p = { side, ext, dw, trim, g, wall, maxExt: wall - refOff };
     if (side === 'L'){ p.closed = [m.rodL, m.rodL + face]; }
     else { p.closed = [m.rodR - face, m.rodR]; }
+    // span = width the fabric occupies from the rod end inward (stack, or a stationary panel's face)
+    const cover = span => {
+      p.covered = clamp(span - g, 0, W);                                     // glass
+      p.trimCovered = clamp(Math.min(span, g) - Math.max(0, g - trim), 0, trim); // casing
+      p.coveredMax = clamp(span - wall, 0, W);                              // rod at end of drywall
+      p.reqExt = Math.max(0, span - refOff);                                // extension (selected reference) to clear glass
+      p.reqExtTrim = Math.max(0, span + trim - refOff);                     // ...and clear the trim too
+    };
     if (stat){
       p.open = p.closed.slice();
-      p.covered = clamp(face - ext, 0, W);
-      p.coveredMax = clamp(face - dw, 0, W);
-      p.reqExt = face;
+      cover(face);
     } else if (S_ != null){
       p.open = side === 'L' ? [m.rodL, m.rodL + S_] : [m.rodR - S_, m.rodR];
-      p.covered = clamp(S_ - ext, 0, W);
-      p.coveredMax = clamp(S_ - dw, 0, W);
-      p.reqExt = S_;
+      cover(S_);
     } else {
       const vis = Math.min(face, Math.max(6, face * 0.25));
       p.open = side === 'L' ? [m.rodL, m.rodL + vis] : [m.rodR - vis, m.rodR];
-      p.unknown = true; p.covered = null; p.coveredMax = null; p.reqExt = null;
+      p.unknown = true; p.covered = null; p.trimCovered = null; p.coveredMax = null; p.reqExt = null; p.reqExtTrim = null;
     }
     return p;
   });
@@ -387,25 +420,50 @@ function compute(){
   const anyUnknown = m.panels.some(p => p.unknown);
   m.coveredTotal = anyUnknown ? null : Math.min(W, cL + cR);
   m.clear = anyUnknown ? null : Math.max(0, W - cL - cR);
+  m.trimCoveredTotal = anyUnknown ? null : m.panels.reduce((a, p) => a + (p.trimCovered || 0), 0);
 
   // per-side warnings
   m.panels.forEach(p => {
     const nm = p.side === 'L' ? 'Left' : 'Right';
-    if (p.ext > p.dw) m.warns.push(`${nm} rod extension (${inch(p.ext)}) is more than the drywall available (${inch(p.dw)}).`);
+    if (p.g > p.wall + 0.001) m.warns.push(`${nm} rod end is ${inch(p.g - p.wall)} past the end of the drywall (extension ${inch(p.ext)} from the ${m.refName}; the wall allows ${inch(p.maxExt)}).`);
     if (p.unknown) return;
     if (stat){
       if (p.covered > 0) m.infos.push(`${nm} stationary panel covers ${inch(p.covered)} of glass (decorative — it does not open).`);
       return;
     }
     if (p.covered > 0){
-      let msg = `<b>${nm} stack covers ${inch(p.covered)} of glass when open.</b> Stack ${inch(p.reqExt)} vs. rod extension ${inch(p.ext)}.`;
-      if (p.reqExt > p.dw) msg += ` Only ${inch(p.dw)} of drywall — even extended to the end of the wall, ${inch(p.coveredMax)} of glass stays covered.`;
-      else msg += ` Extend the ${nm.toLowerCase()} rod to ${inch(p.reqExt)} (drywall allows it) to clear the glass.`;
+      let msg = `<b>${nm} stack covers ${inch(p.covered)} of glass when open</b> (plus ${inch(p.trimCovered)} of trim). Stack ${inch(data.stack.val)} vs. rod extension ${inch(p.ext)} from the ${m.refName}.`;
+      if (p.reqExt > p.maxExt) msg += ` Only ${inch(p.dw)} of drywall beyond the trim — even with the rod at the end of the wall (${inch(p.maxExt)} from the ${m.refName}), ${inch(p.coveredMax)} of glass stays covered.`;
+      else msg += ` Extend the ${nm.toLowerCase()} rod to ${inch(p.reqExt)} from the ${m.refName} (the wall allows up to ${inch(p.maxExt)}) to clear the glass.`;
       m.warns.push(msg);
+    } else if (p.trimCovered > 0){
+      m.infos.push(`${nm} stack clears the glass but covers ${inch(p.trimCovered)} of the window trim. To clear the trim too, the rod needs ${inch(p.reqExtTrim)} from the ${m.refName}${p.reqExtTrim > p.maxExt ? ' — more than the wall allows (' + inch(p.maxExt) + ')' : ''}.`);
     }
   });
   if (!stat && !anyUnknown && m.panels.every(p => p.covered === 0) && !m.warns.length)
     m.okMsg = 'Open stack fully clears the glass.';
+
+  // drapery length vs. window, sill and finished floor
+  const hem = v.hem;
+  if (hem < v.glassTop) m.hemTxt = 'ends above the glass';
+  else if (hem < v.glassBot - 0.25) m.hemTxt = `ends ${inch(v.glassBot - hem)} above the bottom of the glass`;
+  else if (hem <= v.glassBot + 0.25) m.hemTxt = 'sill length (ends at the top of the sill)';
+  else if (hem <= v.sillBot + 0.25) m.hemTxt = 'ends within the sill / bottom trim';
+  else if (hem < v.floor - 0.01) m.hemTxt = (v.floor - hem <= 2 ? 'floor length' : 'below the sill') + ` — ${inch(hem - v.sillBot)} below the sill, ${inch(v.floor - hem)} above the finished floor`;
+  else if (hem <= v.floor + 0.01) m.hemTxt = 'touches the finished floor (0" clearance)';
+  else m.hemTxt = `puddles ${inch(hem - v.floor)} on the floor`;
+  if (hem > v.floor + 0.01) m.infos.push(`Finished length runs ${inch(hem - v.floor)} past the finished floor (puddle). Confirm this is intended.`);
+  // sill projection: a clearance check only — no hardware projection requirement is assumed
+  if (s.sillProj > 0 && hem > v.glassBot + 0.01){
+    if (s.ret <= s.sillProj)
+      m.warns.push(`Sill projects ${inch(s.sillProj)} from the wall, but the return (rod face to wall) is only ${inch(s.ret)}. Drapery hanging past the sill would press against it. Confirm bracket projection with your installer or workroom.`);
+    else
+      m.infos.push(`Sill clearance: the return (${inch(s.ret)}, rod face to wall) is ${inch(s.ret - s.sillProj)} beyond the sill face (${inch(s.sillProj)} projection), before pleat depth and fabric thickness. Confirm clearance with your installer or workroom.`);
+  }
+  if (v.ceiling != null){
+    if (v.ceiling > 0) m.warns.push(`The rod line is ${inch(v.ceiling)} above the ceiling — check the floor-to-ceiling, sill-to-floor and trim heights.`);
+    else m.infos.push(`Rod line is ${inch(-v.ceiling)} below the ceiling.`);
+  }
 
   // yardage
   m.yard = yardage(s, FW, sides.length);
@@ -517,14 +575,15 @@ function drawPanel(x0, x1, yTop, yBot, n, o){
 
 function render(m){
   const s = m.s, W = s.winW;
-  const left0 = Math.min(-s.dwL, m.rodL) - 6, right0 = Math.max(W + s.dwR, m.rodR) + 6;
+  const v = m.v, wallL = -s.trimL - s.dwL, wallR = W + s.trimR + s.dwR;
+  const left0 = Math.min(wallL, m.rodL) - 6, right0 = Math.max(wallR, m.rodR) + 6;
   const fs = Math.max(2.4, (right0 - left0) / 44);
-  const left = left0 - 2.2*fs, right = right0 + 2.2*fs;
-  const glassTop = s.rodAbove + 2, glassBot = glassTop + s.winH;
+  const left = left0 - 2.2*fs, right = right0 + 3.8*fs;
+  const glassTop = v.glassTop, glassBot = v.glassBot;
   const rodY = 0, yTop = 2.2;
-  const yBot = Math.max(yTop + 4, s.panelL + 1.5);
-  const bottom0 = Math.max(yBot, glassBot + 3);
-  const top = -6.5*fs, bottom = bottom0 + 6.8*fs;
+  const yBot = Math.max(yTop + 4, v.hem);
+  const bottom0 = Math.max(yBot, v.floor);
+  const top = Math.min(-11*fs, v.ceiling != null ? v.ceiling - 3*fs : 0), bottom = bottom0 + 6.8*fs;
   const vb = `${left} ${top} ${right-left} ${bottom-top}`;
   const base = FABRIC[s.weight];
   const contrast = s.full >= 250 ? 0.95 : s.full >= 200 ? 0.75 : s.full >= 150 ? 0.5 : 0.18;
@@ -541,17 +600,30 @@ function render(m){
     let g = '';
     // walls: drywall area + beyond (end of wall)
     g += `<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" fill="url(#hatch)"/>`;
-    g += `<rect x="${-s.dwL}" y="${top}" width="${s.dwL + W + s.dwR}" height="${bottom-top}" fill="#f4efe7"/>`;
-    g += `<line x1="${-s.dwL}" y1="${top}" x2="${-s.dwL}" y2="${bottom}" stroke="#8a7d6a" stroke-width="${fs*0.12}"/>`;
-    g += `<line x1="${W+s.dwR}" y1="${top}" x2="${W+s.dwR}" y2="${bottom}" stroke="#8a7d6a" stroke-width="${fs*0.12}"/>`;
-    // window
-    const tr = 1.25;
-    g += `<rect x="${-tr}" y="${glassTop-tr}" width="${W+2*tr}" height="${s.winH+2*tr}" fill="#fbfaf7" stroke="#b9ae9d" stroke-width="${fs*0.06}"/>`;
+    g += `<rect x="${wallL}" y="${top}" width="${wallR - wallL}" height="${bottom-top}" fill="#f4efe7"/>`;
+    g += `<line x1="${wallL}" y1="${top}" x2="${wallL}" y2="${bottom}" stroke="#8a7d6a" stroke-width="${fs*0.12}"/>`;
+    g += `<line x1="${wallR}" y1="${top}" x2="${wallR}" y2="${bottom}" stroke="#8a7d6a" stroke-width="${fs*0.12}"/>`;
+    // ceiling (optional)
+    if (v.ceiling != null){
+      g += `<rect x="${left}" y="${top}" width="${right-left}" height="${Math.max(0, v.ceiling - top)}" fill="#e4ddd2"/>`;
+      g += `<line x1="${left}" y1="${v.ceiling}" x2="${right}" y2="${v.ceiling}" stroke="#8a7d6a" stroke-width="${fs*0.12}"/>`;
+      g += `<text x="${left + fs}" y="${v.ceiling - fs*0.4}" font-size="${fs*0.8}" fill="#6f675d">ceiling</text>`;
+    }
+    // drywall below the window, then the finished floor
+    if (s.sillFloor > fs*1.6) g += `<text x="${W/2}" y="${(v.sillBot + v.floor)/2 + fs*0.3}" font-size="${fs*0.8}" fill="#a3998b" text-anchor="middle">drywall</text>`;
+    g += `<rect x="${left}" y="${v.floor}" width="${right-left}" height="${bottom - v.floor}" fill="#cbb89c"/>`;
+    g += `<line x1="${left}" y1="${v.floor}" x2="${right}" y2="${v.floor}" stroke="#6f5a40" stroke-width="${fs*0.14}"/>`;
+    g += `<text x="${W/2}" y="${v.floor + fs*1.1}" font-size="${fs*0.8}" fill="#4f4030" text-anchor="middle">finished floor</text>`;
+    // window trim (casing), sill, glass
+    const tw = m.trimW, tc = '#fbfaf7', ts = '#b9ae9d', sw = fs*0.06;
+    if (s.trimL > 0) g += `<rect x="${-s.trimL}" y="${v.trimTop}" width="${s.trimL}" height="${glassBot - v.trimTop}" fill="${tc}" stroke="${ts}" stroke-width="${sw}"/>`;
+    if (s.trimR > 0) g += `<rect x="${W}" y="${v.trimTop}" width="${s.trimR}" height="${glassBot - v.trimTop}" fill="${tc}" stroke="${ts}" stroke-width="${sw}"/>`;
+    if (s.trimTop > 0) g += `<rect x="${-s.trimL}" y="${v.trimTop}" width="${tw}" height="${s.trimTop}" fill="${tc}" stroke="${ts}" stroke-width="${sw}"/>`;
+    if (s.sillH > 0) g += `<rect x="${-s.trimL}" y="${glassBot}" width="${tw}" height="${s.sillH}" fill="#f1ece3" stroke="${ts}" stroke-width="${sw}"/>`;
     g += `<rect x="0" y="${glassTop}" width="${W}" height="${s.winH}" fill="url(#glass)" stroke="#6f8796" stroke-width="${fs*0.07}"/>`;
     const nm = Math.max(1, Math.round(W / 36));
     for (let i = 1; i < nm; i++) g += `<line x1="${W*i/nm}" y1="${glassTop}" x2="${W*i/nm}" y2="${glassBot}" stroke="#fbfaf7" stroke-width="1.5"/>`;
     g += `<line x1="0" y1="${glassTop + s.winH*0.5}" x2="${W}" y2="${glassTop + s.winH*0.5}" stroke="#fbfaf7" stroke-width="1.2"/>`;
-    g += `<rect x="${-tr-1}" y="${glassBot+tr}" width="${W+2*tr+2}" height="1.2" fill="#e8e1d5" stroke="#b9ae9d" stroke-width="${fs*0.05}"/>`;
     return g;
   }
   function rod(){
@@ -565,8 +637,8 @@ function render(m){
       g += `<rect x="${L}" y="${rodY-1.6}" width="1" height="2.2" fill="#555"/><rect x="${R-1}" y="${rodY-1.6}" width="1" height="2.2" fill="#555"/>`;
     }
     // rod beyond drywall
-    if (L < -s.dwL) g += `<rect x="${L}" y="${rodY-1.4}" width="${-s.dwL - L}" height="2.8" fill="none" stroke="#b3261e" stroke-dasharray="1,0.6" stroke-width="${fs*0.1}"/>`;
-    if (R > W + s.dwR) g += `<rect x="${W+s.dwR}" y="${rodY-1.4}" width="${R-W-s.dwR}" height="2.8" fill="none" stroke="#b3261e" stroke-dasharray="1,0.6" stroke-width="${fs*0.1}"/>`;
+    if (L < wallL) g += `<rect x="${L}" y="${rodY-1.4}" width="${wallL - L}" height="2.8" fill="none" stroke="#b3261e" stroke-dasharray="1,0.6" stroke-width="${fs*0.1}"/>`;
+    if (R > wallR) g += `<rect x="${wallR}" y="${rodY-1.4}" width="${R - wallR}" height="2.8" fill="none" stroke="#b3261e" stroke-dasharray="1,0.6" stroke-width="${fs*0.1}"/>`;
     return g;
   }
   const d = m.data;
@@ -587,19 +659,30 @@ function render(m){
   });
   // dims above
   const yA = -2.6*fs;
-  c += dimH(m.rodL, 0, yA, 'ext ' + inch(s.extL), '#5b4a36', fs);
-  c += dimH(0, W, yA, 'window ' + inch(W), '#2b2722', fs);
-  c += dimH(W, m.rodR, yA, 'ext ' + inch(s.extR), '#5b4a36', fs);
-  c += dimH(m.rodL, m.rodR, -4.9*fs, 'rod face ' + inch(m.RF), '#5b4a36', fs);
+  const refL = s.extRef === 'trim' ? -s.trimL : 0, refR = s.extRef === 'trim' ? W + s.trimR : W;
+  const refTag = s.extRef === 'trim' ? ' (from trim)' : ' (from glass)';
+  c += dimH(0, W, yA, 'glass ' + inch(W), '#2b2722', fs);
+  c += dimH(-s.trimL, W + s.trimR, -4.9*fs, 'outside trim ' + inch(m.trimW), '#6f675d', fs);
+  c += dimH(m.rodL, refL, -7.2*fs, 'ext ' + inch(s.extL) + refTag, '#5b4a36', fs);
+  c += dimH(refR, m.rodR, -7.2*fs, 'ext ' + inch(s.extR) + refTag, '#5b4a36', fs);
+  c += dimH(m.rodL, m.rodR, -9.5*fs, 'rod face ' + inch(m.RF), '#5b4a36', fs);
   const yB1 = bottom0 + 2.2*fs, yB2 = bottom0 + 4.8*fs;
-  c += dimH(-s.dwL, 0, yB1, 'drywall ' + inch(s.dwL), '#6f675d', fs);
-  c += dimH(W, W + s.dwR, yB1, 'drywall ' + inch(s.dwR), '#6f675d', fs);
+  c += dimH(wallL, -s.trimL, yB1, 'drywall ' + inch(s.dwL), '#6f675d', fs);
+  c += dimH(W + s.trimR, wallR, yB1, 'drywall ' + inch(s.dwR), '#6f675d', fs);
   m.panels.forEach(p => c += dimH(p.closed[0], p.closed[1], yB2, (stat ? 'panel face ' : 'face ') + inch(p.closed[1]-p.closed[0]), '#7a6a55', fs));
-  c += dimV(left0 - 0.8*fs, glassTop, glassBot, 'window ' + inch(s.winH), '#2b2722', fs);
-  c += dimV(right0 + 0.9*fs, yTop, yBot, 'length ' + inch(s.panelL), '#7a6a55', fs);
+  const xL = left0 - 0.8*fs;
+  c += dimV(xL, 0, v.trimTop, 'rod→trim ' + inch(s.rodAbove), '#5b4a36', fs);
+  c += dimV(xL, glassTop, glassBot, 'glass ' + inch(s.winH), '#2b2722', fs);
+  c += dimV(xL, v.sillBot, v.floor, 'sill→floor ' + inch(s.sillFloor), '#6f675d', fs);
+  c += dimV(right0 + 0.9*fs, 0, v.hem, 'length ' + inch(s.panelL), '#7a6a55', fs);
+  if (v.hem < v.floor - 0.01) c += dimV(right0 + 2.7*fs, v.hem, v.floor, 'hem→floor ' + inch(v.floor - v.hem), '#2f6b3a', fs);
   $('svgClosed').setAttribute('viewBox', vb);
   $('svgClosed').innerHTML = c;
 
+  // x-range of the trim (casing) that an open stack / stationary panel covers
+  const trimSpan = p => p.side === 'L'
+    ? [Math.max(-p.trim, p.open[0]), Math.min(0, p.open[1])]
+    : [Math.max(W, p.open[0]), Math.min(W + p.trim, p.open[1])];
   // ---- OPEN ----
   let o = defs + sceneBase() + rod();
   m.panels.slice().sort((a,b)=> a.side==='R' ? 1 : -1).forEach(p => {
@@ -613,6 +696,10 @@ function render(m){
       const gx0 = p.side==='L' ? 0 : W - p.covered;
       o += `<rect x="${gx0}" y="${glassTop}" width="${p.covered}" height="${s.winH}" fill="url(#${stat?'amberhatch':'redhatch'})" stroke="${stat?'#8a5a00':'#b3261e'}" stroke-width="${fs*0.12}" stroke-dasharray="1.5,0.8"/>`;
     }
+    if (!p.unknown && p.trimCovered > 0){
+      const [tx0, tx1] = trimSpan(p);
+      o += `<rect x="${tx0}" y="${v.trimTop}" width="${tx1 - tx0}" height="${glassBot - v.trimTop}" fill="url(#amberhatch)" stroke="#8a5a00" stroke-width="${fs*0.08}" stroke-dasharray="1,0.6"/>`;
+    }
   });
   m.panels.forEach(p => {
     if (p.unknown) o += dimH(p.open[0], p.open[1], yA, 'stack ?', '#b3261e', fs);
@@ -620,7 +707,7 @@ function render(m){
   });
   if (!stat){
     m.panels.forEach(p => {
-      const ext = p.side==='L' ? [m.rodL, 0] : [W, m.rodR];
+      const ext = p.side==='L' ? [m.rodL, refL] : [refR, m.rodR];
       o += dimH(ext[0], ext[1], -4.9*fs, 'ext ' + inch(ext[1]-ext[0]), '#6f675d', fs);
     });
   }
@@ -629,6 +716,10 @@ function render(m){
     if (!p.unknown && p.covered > 0){
       const g0 = p.side==='L' ? 0 : W - p.covered, g1 = g0 + p.covered;
       o += dimH(g0, g1, yB1, (stat?'decorative ':'covers ') + inch(p.covered), stat?'#8a5a00':'#b3261e', fs);
+    }
+    if (!p.unknown && p.trimCovered > 0 && p.trimCovered >= fs*2.5){
+      const [t0, t1] = trimSpan(p);
+      o += dimH(t0, t1, yB2, 'trim ' + inch(p.trimCovered), '#8a5a00', fs);
     }
   });
   if (m.clear != null){
@@ -655,7 +746,7 @@ function renderText(m){
   $('summary').innerHTML = `
     <div class="stat"><div class="k">Pleats / panel</div><div class="v">${esc(d.pleats.val!=null ? d.pleats.text : '—')}</div>${badge(d.pleats.st)}</div>
     <div class="stat"><div class="k">${stat?'Operating stackback':'Stack / panel'}</div><div class="v">${stat?'n/a':esc(stackTxt)}</div>${stat?'<span class="src">stationary</span>':badge(d.stack.st)}</div>
-    <div class="stat ${bad?'bad':(!stat && m.coveredTotal===0?'good':'')}"><div class="k">Glass covered when open</div><div class="v">${covTxt}</div>${!stat && m.coveredTotal==null?badge('missing'):''}</div>
+    <div class="stat ${bad?'bad':(!stat && m.coveredTotal===0?'good':'')}"><div class="k">Glass covered when open</div><div class="v">${covTxt}</div>${!stat && m.coveredTotal==null?badge('missing'):''}${!stat && m.trimCoveredTotal ? `<span class="src">+ ${inch(m.trimCoveredTotal)} of trim</span>` : ''}</div>
     <div class="stat"><div class="k">Clear glass when open</div><div class="v">${m.clear==null?'?':inch(m.clear)} <span class="src">of ${inch(W)}</span></div></div>`;
 
   // warnings
@@ -671,7 +762,11 @@ function renderText(m){
   const cell = (side, fn) => { const p = P(side); return p ? fn(p) : '<span class="src">no panel</span>'; };
   const sv = (v) => v.val != null ? `${esc(v.text)}${badge(v.st)}<div class="src">${esc(v.src)}</div>` : `${badge('missing')}<div class="src">${esc(v.src)}</div>`;
   let rows = [];
-  rows.push(['Rod face (bracket to bracket)', `${inch(m.RF)} <span class="src">= ${inch(s.extL)} + ${inch(W)} + ${inch(s.extR)}</span>`, null]);
+  rows.push(['Glass width / outside-trim width', `${inch(W)} / ${inch(m.trimW)} <span class="src">= ${inch(s.trimL)} + ${inch(W)} + ${inch(s.trimR)}</span>`, null]);
+  rows.push(['Rod extensions measured from', m.refName, null]);
+  rows.push(['Rod face (bracket to bracket)', `${inch(m.RF)} <span class="src">= ${inch(s.extL)} + ${s.extRef==='trim' ? inch(m.trimW) + ' (outside trim)' : inch(W) + ' (glass)'} + ${inch(s.extR)}</span>`, null]);
+  rows.push(['Drapery length', `${inch(s.panelL)} from the rod line — ${esc(m.hemTxt)}`, null]);
+  rows.push(['Rod line to top of trim / to finished floor', `${inch(s.rodAbove)} / ${inch(m.v.floor)}`, null]);
   rows.push(['Finished width per panel', `${inch(s.panelW)}${badge(m.panelWsrc)}<div class="src">${m.panelWsrc==='di' ? (s.draw==='center' ? 'DI: (rod face + 2 returns + overlap) ÷ 2' : 'DI: rod face + one return, no overlap') : (m.suggest!=null ? 'DI-method suggestion: '+inch(m.suggest) : '')}</div>`, null]);
   rows.push(['Panel face on rod (width − return)', inch(m.face), null]);
   rows.push(['Pleats per panel', sv(d.pleats), null]);
@@ -688,10 +783,14 @@ function renderText(m){
         : `not added <span class="src">one-way draw has no center overlap; confirm one-way stack with the workroom</span>`, null]);
     }
   }
-  rows.push(['Drywall available', null, p => inch(p.dw)]);
-  rows.push(['Rod extension (entered)', null, p => inch(p.ext) + (p.ext > p.dw ? ' <span class="badge b-missing">past drywall</span>' : '')]);
-  rows.push([stat ? 'Extension to keep panel off glass' : 'Required extension to clear glass', null, p => p.reqExt==null ? badge('missing') : inch(p.reqExt) + (p.reqExt > p.dw ? ' <span class="badge b-missing">exceeds drywall</span>' : '')]);
+  rows.push(['Trim width', null, p => inch(p.trim)]);
+  rows.push(['Drywall beyond trim', null, p => inch(p.dw)]);
+  rows.push([`Rod extension (entered, from ${m.refName})`, null, p => inch(p.ext) + (p.g > p.wall + 0.001 ? ' <span class="badge b-missing">past drywall</span>' : '')]);
+  rows.push([`Most extension the wall allows (from ${m.refName})`, null, p => inch(p.maxExt)]);
+  rows.push([stat ? `Extension to keep panel off glass (from ${m.refName})` : `Required extension to clear glass (from ${m.refName})`, null, p => p.reqExt==null ? badge('missing') : inch(p.reqExt) + (p.reqExt > p.maxExt ? ' <span class="badge b-missing">exceeds drywall</span>' : '')]);
+  rows.push([stat ? `Extension to keep panel off glass and trim` : `Required extension to clear glass and trim`, null, p => p.reqExtTrim==null ? badge('missing') : inch(p.reqExtTrim) + (p.reqExtTrim > p.maxExt ? ' <span class="badge b-missing">exceeds drywall</span>' : '')]);
   rows.push([stat ? 'Glass covered (decorative)' : 'Glass covered when open', null, p => p.covered==null ? badge('missing') : `<span style="color:${p.covered>0&&!stat?'#b3261e':'inherit'}">${inch(p.covered)}</span>`]);
+  rows.push([stat ? 'Trim covered (decorative)' : 'Trim covered when open', null, p => p.trimCovered==null ? badge('missing') : inch(p.trimCovered)]);
   rows.push([stat ? 'Glass covered if rod at end of wall' : 'Glass covered with rod to end of drywall', null, p => p.coveredMax==null ? badge('missing') : inch(p.coveredMax)]);
   let h = `<tr><th></th><th>Left</th><th>Right</th></tr>`;
   rows.forEach(([k, both, fn]) => {
@@ -710,7 +809,7 @@ function renderText(m){
     : `<div>${badge(s.style==='rf'?'missing':'input')}</div><p class="src">${esc(y.msg)}</p>`;
 
   // print summary
-  $('printSummary').innerHTML = `<b>Job inputs:</b> Window ${inch(W)} W × ${inch(s.winH)} H · Drywall L ${inch(s.dwL)} / R ${inch(s.dwR)} · Rod ext L ${inch(s.extL)} / R ${inch(s.extR)} · ${hwName} · ${styleName} · ${s.full}% fullness · ${drawName} · ${s.weight} fabric · Panel ${inch(s.panelW)} W × ${inch(s.panelL)} L · Returns ${inch(s.ret)} · Overlap ${inch(s.ovl)} · Printed ${new Date().toLocaleDateString()}`;
+  $('printSummary').innerHTML = `<b>Job inputs:</b> Glass ${inch(W)} W × ${inch(s.winH)} H · Trim L ${inch(s.trimL)} / R ${inch(s.trimR)} / top ${inch(s.trimTop)} · Sill ${inch(s.sillH)} high, projects ${inch(s.sillProj)} · Sill to floor ${inch(s.sillFloor)}${s.ceilH ? ' · Floor to ceiling ' + inch(s.ceilH) : ''} · Rod ${inch(s.rodAbove)} above trim · Drywall beyond trim L ${inch(s.dwL)} / R ${inch(s.dwR)} · Rod ext L ${inch(s.extL)} / R ${inch(s.extR)} from ${m.refName} · ${hwName} · ${styleName} · ${s.full}% fullness · ${drawName} · ${s.weight} fabric · Panel ${inch(s.panelW)} W × ${inch(s.panelL)} L · Returns ${inch(s.ret)} · Overlap ${inch(s.ovl)} · Printed ${new Date().toLocaleDateString()}`;
 }
 
 /* ---------------- Controls ---------------- */
